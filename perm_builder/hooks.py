@@ -1,7 +1,7 @@
 app_name = "perm_builder"
 app_title = "Role Permissions Builder"
-app_publisher = "ahmed.salamony497@gmail.com"
-app_description = "A "
+app_publisher = "Ahmad Salamouny"
+app_description = "A simple app to build role permissions from multiple roles in a user-friendly way."
 app_email = "ahmed.salamony497@gmail.com"
 app_license = "mit"
 
