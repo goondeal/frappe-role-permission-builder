@@ -1,6 +1,6 @@
 ### Role Permissions Builder
 
-A Simple app makes you to build permissions from multiple roles easily.
+A 
 
 ### Installation
 

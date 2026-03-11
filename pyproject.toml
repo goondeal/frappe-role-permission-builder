@@ -3,7 +3,7 @@ name = "perm_builder"
 authors = [
     { name = "ahmed.salamony497@gmail.com", email = "ahmed.salamony497@gmail.com"}
 ]
-description = "A Simple app makes you to build permissions from multiple roles easily."
+description = "A "
 requires-python = ">=3.14"
 readme = "README.md"
 dynamic = ["version"]
