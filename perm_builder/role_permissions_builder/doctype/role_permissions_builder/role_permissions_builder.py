@@ -25,6 +25,7 @@ class RolePermissionsBuilder(Document):
         "print",
         "email",
     )
+    
     ROLE_PERMISSION_FIELDS = (
         "name",
         "parent",
@@ -49,8 +50,8 @@ class RolePermissionsBuilder(Document):
     def get_existing_permissions(self):
         # Get existing permissions for the target role
         self.existing_std_perms = self._get_std_role_permissions(self.role)
-        self.existing_custom_perms = self._get_custom_role_permissions(self.role)
-
+        self.existing_custom_perms = self._get_custom_role_permissions(
+            self.role)
 
     def _get_filters_for_role(self, role):
         filters = {"role": role.source_role}
@@ -201,6 +202,7 @@ class RolePermissionsBuilder(Document):
         res = self.build_permissions()
         res = [self._item_to_perm(key, value) for key, value in res.items()]
         # map each item so that drop the fields of perm_types with 0 value
-        res = [{k: v for k, v in perm.items() if k not in self.PERM_TYPES or (k in self.PERM_TYPES and v != 0)} for perm in res]
+        res = [{k: v for k, v in perm.items() if k not in self.PERM_TYPES or (
+            k in self.PERM_TYPES and v != 0)} for perm in res]
         import json
         self.builder_result = json.dumps(res, indent=4)
