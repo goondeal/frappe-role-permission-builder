@@ -12,6 +12,7 @@
   "clean_up_after_finish",
   "source_roles_options_section",
   "selected_levels",
+  "column_break_cmsg",
   "if_owner_status",
   "included_permissions_type",
   "section_break_gmvg",
@@ -63,7 +64,7 @@
    "fieldname": "included_permissions_type",
    "fieldtype": "Select",
    "label": "Included Permissions Type",
-   "options": "Standard DocPerm\nCustom DocPerm\nBoth"
+   "options": "Standard\nCustom\nBoth"
   },
   {
    "default": "Override if Exist",
@@ -94,12 +95,16 @@
    "fieldtype": "Text",
    "label": "Builder Result",
    "read_only": 1
+  },
+  {
+   "fieldname": "column_break_cmsg",
+   "fieldtype": "Column Break"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-04-15 17:16:11.037867",
+ "modified": "2026-04-16 14:27:35.436519",
  "modified_by": "Administrator",
  "module": "Role Permissions Builder",
  "name": "Role Permissions Builder",

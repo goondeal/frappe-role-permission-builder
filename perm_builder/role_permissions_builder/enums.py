@@ -10,8 +10,8 @@ class BuilderBehavior(Enum):
 
 class PermType(Enum):
     """Enum for Role Permission Builder Permission Type"""
-    STANDARD = "Standard DocPerm"
-    CUSTOM = "Custom DocPerm"
+    STANDARD = "Standard"
+    CUSTOM = "Custom"
     BOTH = "Both"
 
 

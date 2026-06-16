@@ -26,6 +26,7 @@ class RolePermissionsBuilder(Document):
         "email",
     )
     ROLE_PERMISSION_FIELDS = (
+        "name",
         "parent",
         "role",
         "permlevel",
@@ -36,6 +37,7 @@ class RolePermissionsBuilder(Document):
 
     def before_validate(self):
         self.set_permlevels()
+        self.get_existing_permissions()
 
     def set_permlevels(self):
         # Set permlevels for each source role
@@ -46,6 +48,12 @@ class RolePermissionsBuilder(Document):
             # list of ints after regex extract digits from sls
             role.selected_levels_tuple = tuple(
                 int(l.group()) for l in sls if l)
+
+    def get_existing_permissions(self):
+        # Get existing permissions for the target role
+        self.existing_std_perms = self._get_std_role_permissions(self.role)
+        self.existing_custom_perms = self._get_custom_role_permissions(self.role)
+        
 
     def _get_filters_for_role(self, role):
         filters = {"role": role.source_role}
@@ -195,7 +203,7 @@ class RolePermissionsBuilder(Document):
     def before_save(self):
         res = self.build_permissions()
         res = [self._item_to_perm(key, value) for key, value in res.items()]
-        # map each item so that drop the fields of per_types with 0 value
+        # map each item so that drop the fields of perm_types with 0 value
         res = [{k: v for k, v in perm.items() if k not in self.PERM_TYPES or (k in self.PERM_TYPES and v != 0)} for perm in res]
         import json
         self.builder_result = json.dumps(res, indent=4)
