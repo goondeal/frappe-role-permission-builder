@@ -43,17 +43,14 @@ class RolePermissionsBuilder(Document):
         # Set permlevels for each source role
         for role in self.source_roles:
             selected_levels_str = role.selected_levels or ""
-            sls = [re.match(r'\d+', l)
-                   for l in selected_levels_str.strip().split(" ")]
-            # list of ints after regex extract digits from sls
             role.selected_levels_tuple = tuple(
-                int(l.group()) for l in sls if l)
+                int(m) for m in re.findall(r'\d+', selected_levels_str))
 
     def get_existing_permissions(self):
         # Get existing permissions for the target role
         self.existing_std_perms = self._get_std_role_permissions(self.role)
         self.existing_custom_perms = self._get_custom_role_permissions(self.role)
-        
+
 
     def _get_filters_for_role(self, role):
         filters = {"role": role.source_role}
