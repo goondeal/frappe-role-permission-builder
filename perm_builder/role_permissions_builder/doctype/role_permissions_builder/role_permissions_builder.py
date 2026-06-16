@@ -196,6 +196,9 @@ class RolePermissionsBuilder(Document):
         result = self.build_permissions()
 
     def before_save(self):
+        self._set_builder_result()
+
+    def _set_builder_result(self):
         result = self.build_permissions()
         result = [self._item_to_perm(k, v) for k, v in result.items()]
         # map each item so that drop the fields of perm_types with 0 value
