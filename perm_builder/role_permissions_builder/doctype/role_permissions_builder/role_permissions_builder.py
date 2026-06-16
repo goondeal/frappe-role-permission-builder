@@ -25,14 +25,17 @@ class RolePermissionsBuilder(Document):
         "print",
         "email",
     )
-    
-    ROLE_PERMISSION_FIELDS = (
-        "name",
-        "parent",
+
+    ROLE_KEY_FIELDS = (
         "role",
+        "parent",
         "permlevel",
         "if_owner",
+    )
 
+    ROLE_PERMISSION_FIELDS = (
+        "name",
+        *ROLE_KEY_FIELDS,
         *PERM_TYPES,
     )
 
@@ -114,19 +117,13 @@ class RolePermissionsBuilder(Document):
         return key, value
 
     def _item_to_perm(self, key, value):
-        role, parent, permlevel, if_owner = key
-        perm_dict = {
-            "role": role,
-            "parent": parent,
-            "permlevel": permlevel,
-            "if_owner": if_owner,
-        }
+        perm_dict = dict(zip(self.ROLE_KEY_FIELDS, key))
         for perm_type in self.PERM_TYPES:
             perm_dict[perm_type] = value.get(perm_type, 0)
         return perm_dict
 
     def _get_perm_key(self, perm):
-        return (perm.role, perm.parent, perm.permlevel, perm.if_owner)
+        return tuple(perm.get(field) for field in self.ROLE_KEY_FIELDS)
 
     def _get_perm_types(self, perm):
         return {perm_type: perm.get(perm_type, 0) for perm_type in self.PERM_TYPES}
