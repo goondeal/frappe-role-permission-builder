@@ -196,10 +196,10 @@ class RolePermissionsBuilder(Document):
         result = self.build_permissions()
 
     def before_save(self):
-        res = self.build_permissions()
-        res = [self._item_to_perm(key, value) for key, value in res.items()]
+        result = self.build_permissions()
+        result = [self._item_to_perm(k, v) for k, v in result.items()]
         # map each item so that drop the fields of perm_types with 0 value
-        res = [{k: v for k, v in perm.items() if k not in self.PERM_TYPES or (
-            k in self.PERM_TYPES and v != 0)} for perm in res]
+        result = [{k: v for k, v in perm.items() if k not in self.PERM_TYPES or (
+            k in self.PERM_TYPES and v != 0)} for perm in result]
         import json
-        self.builder_result = json.dumps(res, indent=4)
+        self.builder_result = json.dumps(result, indent=4)
