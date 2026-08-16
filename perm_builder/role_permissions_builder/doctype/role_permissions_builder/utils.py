@@ -79,6 +79,29 @@ def get_role_custom_permissions(role, filters):
 #     {f: d[f] for f in d if f not in excluded_fields} for d in std_accounts_user_perms]
 
 
+def create_custom_perm(perm_dict):
+    doc = frappe.new_doc("Custom DocPerm")
+    doc.update(perm_dict)
+    return doc.save()
+
+
+def update_custom_perm(name, perm_dict):
+    doc = frappe.get_doc("Custom DocPerm", name)
+    doc.update(perm_dict)
+    return doc.save()
+
+
+def delete_custom_perm(name):
+    frappe.delete_doc("Custom DocPerm", name)
+
+
+def delete_std_perm(name):
+    # Deletes a standard DocPerm row. Only ever called when the user has
+    # explicitly opted in via "Handle Standard Permissions" - the row comes
+    # back on the next migration since it's defined in the doctype's JSON.
+    frappe.delete_doc("DocPerm", name)
+
+
 def merge_perm_dicts(dict1, dict2):
     result = {}
     for key, value in dict1.items():
