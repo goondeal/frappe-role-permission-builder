@@ -42,18 +42,31 @@ class RolePermissionsBuilder(Document):
             result = utils.merge_perm_maps(result, role_perm_map, row.action_effect)
         return utils.shake_perm_tree(result)
 
+    @frappe.whitelist()
+    def get_result_table(self):
+        """The computed permissions as a JSON-safe list of plain dicts (one
+        per doctype/permlevel/if_owner), for rendering in the "Show Result"
+        dialog - build_permissions()'s own dict is keyed by tuples, which
+        can't cross the whitelist boundary as-is."""
+        result = self.build_permissions()
+        return [utils.perm_key_to_dict(key, flags) for key, flags in result.items()]
+
     def before_save(self):
         self.builder_result = self._build_result_preview()
 
     def _build_result_preview(self):
         result = self.build_permissions()
-        perms = [utils.perm_key_to_dict(key, flags) for key, flags in result.items()]
-        # Drop the zero-value permission type fields so the preview only
-        # shows what's actually granted.
-        perms = [
-            {k: v for k, v in perm.items() if k not in utils.PERM_TYPES or v}
-            for perm in perms
-        ]
+        perms = []
+        for key, flags in result.items():
+            perm = utils.perm_key_to_dict(key, flags)
+            # The key doesn't carry a role (see ROLE_KEY_FIELDS) - attach the
+            # target role explicitly so the preview reads like the Custom
+            # DocPerm rows it will turn into once applied.
+            perm["role"] = self.role
+            # Drop the zero-value permission type fields so the preview only
+            # shows what's actually granted.
+            perm = {k: v for k, v in perm.items() if k not in utils.PERM_FLAGS or v}
+            perms.append(perm)
         return json.dumps(perms, indent=4)
 
     @frappe.whitelist()
