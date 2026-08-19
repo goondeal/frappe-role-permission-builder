@@ -5,7 +5,7 @@ import frappe
 from perm_builder.role_permissions_builder import enums
 
 # The set of DocPerm/Custom DocPerm boolean permission fields this app deals with.
-PERM_TYPES = (
+PERM_FLAGS = (
     "select",
     "read",
     "write",
@@ -21,14 +21,24 @@ PERM_TYPES = (
     "share",
     "print",
     "email",
+    "impersonate",
 )
 
-# The fields that identify *which* permission rule a row is - two rows with
-# the same values for all of these are the same rule, just possibly coming
-# from different roles/sources.
-ROLE_KEY_FIELDS = ("role", "parent", "permlevel", "if_owner")
+# The fields that identify *which* permission rule a row is. Deliberately
+# excludes "role": permission maps get combined/diffed across rows that
+# intentionally belong to *different* roles - two different source roles
+# both granting (doctype X, permlevel 0, if_owner 0) must be recognized as
+# the same rule for Union/Intersection/Difference to mean anything, and the
+# target role's existing permissions must be recognized as "already there"
+# regardless of which source role originally produced the matching build
+# result. Including "role" here would make every one of those comparisons
+# fail whenever the roles differ, which is precisely the common case.
+ROLE_KEY_FIELDS = ("parent", "permlevel", "if_owner")
 
-ROLE_PERMISSION_FIELDS = ("name", *ROLE_KEY_FIELDS, *PERM_TYPES)
+# The fields fetched from DocPerm/Custom DocPerm: "role" and "name" plus the
+# matching key plus every permission-type flag. "role" is included for
+# completeness/debugging even though it's not part of the matching key.
+ROLE_PERMISSION_FIELDS = ("name", "role", *ROLE_KEY_FIELDS, *PERM_FLAGS)
 
 
 # --- Parsing -----------------------------------------------------------
@@ -43,41 +53,43 @@ def parse_levels(levels_str):
 # --- Permission key/flags -----------------------------------------------
 
 def get_perm_key(perm):
-    """The (role, doctype, permlevel, if_owner) tuple identifying which
-    permission rule `perm` is."""
+    """The (doctype, permlevel, if_owner) tuple identifying which
+    permission rule `perm` is, regardless of which role it belongs to."""
     return tuple(perm.get(field) for field in ROLE_KEY_FIELDS)
 
 
 def get_perm_flags(perm):
     """The permission-type flags (read/write/create/...) of `perm`, as a
     plain dict, defaulting missing ones to 0."""
-    return {perm_type: perm.get(perm_type, 0) for perm_type in PERM_TYPES}
+    return {flag: perm.get(flag, 0) for flag in PERM_FLAGS}
 
 
 def perm_key_to_dict(key, flags):
     """The inverse of get_perm_key/get_perm_flags: rebuild a flat perm dict
-    from a permission key and its flags."""
-    perm = dict(zip(ROLE_KEY_FIELDS, key))
-    for perm_type in PERM_TYPES:
-        perm[perm_type] = flags.get(perm_type, 0)
-    return perm
+    (doctype/permlevel/if_owner + flags) from a permission key and its
+    flags. Deliberately does not set "role" - the key doesn't carry one, so
+    the caller attaches whichever role the dict is meant for."""
+    perm_dict = dict(zip(ROLE_KEY_FIELDS, key))
+    for flag in PERM_FLAGS:
+        perm_dict[flag] = flags.get(flag, 0)
+    return perm_dict
 
 
 # --- Permission-flag set algebra -----------------------------------------
 
 def union_perm_flags(perm1, perm2):
     """OR the flags of two permissions together: anything either side grants stays granted."""
-    return {pt: perm1.get(pt, 0) or perm2.get(pt, 0) for pt in PERM_TYPES}
+    return {f: perm1.get(f, 0) or perm2.get(f, 0) for f in PERM_FLAGS}
 
 
 def intersect_perm_flags(perm1, perm2):
     """AND the flags of two permissions together: only what both sides grant survives."""
-    return {pt: perm1.get(pt, 0) and perm2.get(pt, 0) for pt in PERM_TYPES}
+    return {f: perm1.get(f, 0) and perm2.get(f, 0) for f in PERM_FLAGS}
 
 
 def subtract_perm_flags(perm1, perm2):
     """Remove from `perm1` any flag that `perm2` grants."""
-    return {pt: perm1.get(pt, 0) and not perm2.get(pt, 0) for pt in PERM_TYPES}
+    return {f: perm1.get(f, 0) and not perm2.get(f, 0) for f in PERM_FLAGS}
 
 
 # --- Permission-map building/merging --------------------------------------
@@ -94,24 +106,35 @@ def merge_perm_maps(map1, map2, action_effect):
     """Combine `map2` into `map1` according to `action_effect` (see
     enums.ActionEffect):
         - Union: add map2's permissions, OR-ing flags where a key already exists.
-        - Intersection: keep only keys present in both maps, AND-ing flags.
+        - Intersection: keep only keys granted by BOTH maps, AND-ing their flags.
         - Difference: for keys present in map1, AND-NOT map2's flags out of them.
     """
-    result = dict(map1)
-    for key, flags in map2.items():
-        if action_effect == enums.ActionEffect.UNION.value:
+    if action_effect == enums.ActionEffect.UNION.value:
+        result = dict(map1)
+        for key, flags in map2.items():
             result[key] = union_perm_flags(result.get(key, {}), flags)
-        elif action_effect == enums.ActionEffect.INTERSECTION.value:
-            # The key must exist in both maps to be included in the result.
-            if key in result:
-                result[key] = intersect_perm_flags(result[key], flags)
-        elif action_effect == enums.ActionEffect.DIFFERENCE.value:
-            # The key must exist in the first map to be included in the result.
+        return result
+
+    if action_effect == enums.ActionEffect.INTERSECTION.value:
+        # A key present in only one of the two maps has nothing to
+        # intersect with, so it can't survive - unlike Union/Difference,
+        # this can't be modeled as "start from map1 and adjust", since keys
+        # map2 doesn't mention at all must be dropped too.
+        return {
+            key: intersect_perm_flags(map1[key], map2[key])
+            for key in map1.keys() & map2.keys()
+        }
+
+    if action_effect == enums.ActionEffect.DIFFERENCE.value:
+        # Only keys already in map1 can be affected; anything map2 grants
+        # for a key map1 doesn't have has nothing to subtract from.
+        result = dict(map1)
+        for key, flags in map2.items():
             if key in result:
                 result[key] = subtract_perm_flags(result[key], flags)
-        else:
-            frappe.throw(f"Invalid action effect: {action_effect}")
-    return result
+        return result
+
+    frappe.throw(f"Invalid action effect: {action_effect}")
 
 
 def shake_perm_tree(perm_map):
@@ -230,8 +253,8 @@ def delete_std_perm(name):
 
 
 def create_perm_for_role(target_role, key, flags):
-    """Create a Custom DocPerm for `key`, always attached to `target_role` -
-    never to whatever role's name is baked into `key` - with the given flags."""
+    """Create a Custom DocPerm for `key`, attached to `target_role` (`key`
+    never carries a role of its own - see ROLE_KEY_FIELDS) with the given flags."""
     perm_dict = dict(zip(ROLE_KEY_FIELDS, key))
     perm_dict["role"] = target_role
     perm_dict.update(flags)
