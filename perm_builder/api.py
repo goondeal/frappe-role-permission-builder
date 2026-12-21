@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 import frappe
 
+from perm_builder.role_permissions_builder import transfer
 from perm_builder.role_permissions_builder.doctype.role_permissions_builder import utils
 
 
@@ -38,3 +39,31 @@ def count_role_users(role):
     """How many enabled users have `role`."""
     frappe.only_for("System Manager")
     return utils.count_role_users(role)
+
+
+@frappe.whitelist()
+def copy_role_permissions(role, modules=None):
+    """The text to copy: `role`'s permissions in the transfer format."""
+    frappe.only_for("System Manager")
+    modules = frappe.parse_json(modules) if isinstance(modules, str) else modules
+    return frappe.as_json(transfer.export_role(role, modules or None), indent=1)
+
+
+@frappe.whitelist()
+def inspect_pasted_permissions(text):
+    """What pasted text contains and what doesn't fit this site."""
+    frappe.only_for("System Manager")
+    try:
+        return transfer.inspect(text)
+    except frappe.ValidationError as e:
+        # Shown inline in the paste dialog, not as a popup on every keystroke.
+        frappe.clear_messages()
+        return {"error": str(e)}
+
+
+@frappe.whitelist()
+def import_pasted_permissions(text):
+    """Store pasted text as an imported snapshot; returns its name and label."""
+    frappe.only_for("System Manager")
+    name = transfer.import_text(text)
+    return {"name": name, "label": frappe.db.get_value("Role Permissions Snapshot", name, "label")}

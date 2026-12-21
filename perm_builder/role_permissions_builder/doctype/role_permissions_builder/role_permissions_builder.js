@@ -23,8 +23,23 @@ frappe.ui.form.on("Role Permissions Builder", {
             perm_builder.show_compare(frm.doc.role, rows.length ? rows[0].source_role : undefined);
         });
 
+        frm.add_custom_button(__("Paste Permissions"), () => perm_builder.show_paste_dialog(frm), __("Copy / Paste"));
+        frm.add_custom_button(
+            __("Copy Permissions"),
+            () => perm_builder.show_copy_dialog(frm.doc.role),
+            __("Copy / Paste")
+        );
+
         if (frm.is_new()) {
             frm.add_custom_button(__("Start From a Goal"), () => perm_builder.show_goal_picker(frm));
+            // Opened from a pasted snapshot's "Use in New Builder".
+            if (perm_builder.pending_step) {
+                const step = perm_builder.pending_step;
+                perm_builder.pending_step = null;
+                frm.pb_goal_shown = true;
+                perm_builder.fill_builder(frm, step.target || "", [step]);
+                return;
+            }
             if (!(frm.doc.source_roles || []).length && !frm.pb_goal_shown) {
                 frm.pb_goal_shown = true;
                 perm_builder.show_goal_picker(frm);
@@ -33,6 +48,15 @@ frappe.ui.form.on("Role Permissions Builder", {
         }
 
         frm.add_custom_button(__("Apply to Role"), () => apply(frm)).addClass("btn-primary");
+
+        if (perm_builder.pending_append) {
+            const step = perm_builder.pending_append;
+            perm_builder.pending_append = null;
+            frm.add_child("source_roles", { action_effect: "Add", on_conflict: "Combine Actions", ...step });
+            frm.refresh_field("source_roles");
+            frm.dirty();
+            frm.trigger("render_all");
+        }
 
         frm.add_custom_button(
             __("Undo Last Apply"),
@@ -75,6 +99,10 @@ frappe.ui.form.on("Role Permissions Builder", {
 });
 
 const STEP_FIELDS = [
+    "source_type",
+    "snapshot",
+    "skip_missing_doctypes",
+    "skip_unsupported_actions",
     "source_role",
     "action_effect",
     "on_conflict",
@@ -134,6 +162,10 @@ function refine_text(row) {
     if (row.if_owner_status === "If Not Owner") bits.push(__("all-documents rules only"));
     if (row.perm_type === "Standard") bits.push(__("standard rules only"));
     if (row.perm_type === "Custom") bits.push(__("custom rules only"));
+    if (row.source_type === "Pasted Permissions") {
+        if (row.skip_missing_doctypes) bits.push(__("skipping doctypes missing here"));
+        if (row.skip_unsupported_actions) bits.push(__("skipping unsupported actions"));
+    }
     if (row.included_doctype) bits.push(__("only {0}", [row.included_doctype]));
     else if (row.excluded_doctype) bits.push(__("except {0}", [row.excluded_doctype]));
     return bits.join(" · ");
@@ -150,7 +182,14 @@ function render_recipe(frm) {
         );
         return;
     }
-    const role = (r) => `<b>${esc(r.source_role || __("(pick a role)"))}</b>`;
+    const role = (r) =>
+        r.source_type === "Pasted Permissions"
+            ? `<b>${esc(
+                  r.snapshot_label || r.snapshot
+                      ? __("pasted {0}", [r.snapshot_label || r.snapshot])
+                      : __("(pick pasted permissions)")
+              )}</b>`
+            : `<b>${esc(r.source_role || __("(pick a role)"))}</b>`;
     const lines = rows.map((r, i) => {
         let kind, say;
         if (i === 0) {
@@ -227,7 +266,9 @@ function render_presets(frm) {
 
 function load_preview(frm) {
     const $w = frm.get_field("preview_html").$wrapper;
-    const rows = (frm.doc.source_roles || []).filter((r) => r.source_role);
+    const rows = (frm.doc.source_roles || []).filter((r) =>
+        r.source_type === "Pasted Permissions" ? r.snapshot : r.source_role
+    );
     if (!frm.doc.role || !rows.length) {
         $w.html(
             `<div class="pb-empty">${esc(

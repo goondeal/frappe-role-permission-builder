@@ -1,10 +1,13 @@
 # Copyright (c) 2026, Ahmad Salamouny and Contributors
 # See license.txt
+import json
+
 import frappe
 from frappe.core.doctype.doctype.test_doctype import new_doctype
 from frappe.tests import IntegrationTestCase
 
 from perm_builder import api
+from perm_builder.role_permissions_builder import transfer
 from perm_builder.role_permissions_builder.doctype.role_permissions_builder import utils
 
 # On IntegrationTestCase, the doctype test records and all
@@ -27,12 +30,15 @@ class IntegrationTestRolePermissionsBuilder(IntegrationTestCase):
     """
 
     def setUp(self):
+        self._snapshots = []
         self._created_roles = []
         self._created_builders = []
         self.doctype_a = new_doctype().insert(ignore_permissions=True).name
         self.doctype_b = new_doctype().insert(ignore_permissions=True).name
 
     def tearDown(self):
+        for name in self._snapshots:
+            frappe.delete_doc("Role Permissions Snapshot", name, ignore_permissions=True, force=True)
         for role in self._created_roles:
             for name in frappe.get_all("Role Permissions Snapshot", {"role": role}, pluck="name"):
                 frappe.delete_doc("Role Permissions Snapshot", name, ignore_permissions=True, force=True)
@@ -480,3 +486,160 @@ class IntegrationTestRolePermissionsBuilder(IntegrationTestCase):
         self.assertEqual(rows[self.doctype_a]["b"]["write"], 0)
         self.assertEqual(rows[self.doctype_b]["status"], "only_b")
         self.assertEqual(out["summary"]["only_b"], 1)
+
+    # --- copy / paste between sites ---------------------------------------------------
+
+    def copy_text(self, role, edit=None):
+        """Copy `role` as text, optionally editing the copy the way another
+        site's permissions would differ (and re-signing it, as a real copy
+        from that site would be)."""
+        data = transfer.export_role(role)
+        if edit:
+            edit(data)
+            data["checksum"] = transfer.rules_checksum(data["rules"])
+        return frappe.as_json(data)
+
+    def paste_builder(self, text, target=None, **step):
+        snapshot = transfer.import_text(text)
+        self._snapshots.append(snapshot)
+        return self.make_builder(target or self.make_role(), [{
+            "source_type": "Pasted Permissions", "snapshot": snapshot, "action_effect": "Add", **step,
+        }])
+
+    def with_missing_doctype(self, data):
+        data["rules"].append({"doctype": "Ghost DocType", "level": 0, "if_owner": 0, "actions": ["read"]})
+        data["doctypes"]["Ghost DocType"] = {"app": "ghost_app", "custom": 0}
+
+    def with_submit_on(self, doctype):
+        def edit(data):
+            for rule in data["rules"]:
+                if rule["doctype"] == doctype:
+                    rule["actions"] += ["submit", "cancel"]
+        return edit
+
+    def test_copy_and_paste_round_trip(self):
+        source = self.make_role()
+        self.add_std_perm(self.doctype_a, source, read=1, write=1)
+        self.add_std_perm(self.doctype_b, source, if_owner=1, read=1)
+
+        builder = self.paste_builder(self.copy_text(source))
+
+        self.assertEqual(builder.build_permissions(), self.effective(source))
+        self.assertFalse(builder.blocked)
+
+    def test_paste_rejects_text_that_isnt_a_whole_copy(self):
+        good = json.loads(self.copy_text(self.make_role()))
+        self.assertRaises(frappe.ValidationError, transfer.parse, "not json")
+        self.assertRaises(frappe.ValidationError, transfer.parse, json.dumps({"format": "other"}))
+        self.assertRaises(frappe.ValidationError, transfer.parse, json.dumps({**good, "version": 99}))
+        tampered = {**good, "rules": [{"doctype": "X", "level": 0, "if_owner": 0, "actions": ["read"]}]}
+        self.assertRaises(frappe.ValidationError, transfer.parse, json.dumps(tampered))
+        self.assertIn("error", api.inspect_pasted_permissions("not json"))
+
+    def test_inspect_reports_what_doesnt_fit_this_site(self):
+        source = self.make_role()
+        self.add_std_perm(self.doctype_a, source, read=1)
+        self.add_std_perm(self.doctype_a, source, permlevel=1, read=1)
+
+        def edit(data):
+            self.with_missing_doctype(data)
+            self.with_submit_on(self.doctype_a)(data)
+        info = api.inspect_pasted_permissions(self.copy_text(source, edit))
+
+        self.assertIn("ghost_app", info["missing"]["Ghost DocType"])
+        self.assertEqual(set(info["unsupported"][self.doctype_a]), {"submit", "cancel"})
+        self.assertEqual(info["levels"][self.doctype_a], [1])
+
+    def test_missing_doctypes_block_until_skipped(self):
+        source = self.make_role()
+        self.add_std_perm(self.doctype_a, source, read=1)
+        text = self.copy_text(source, self.with_missing_doctype)
+
+        blocked = self.paste_builder(text)
+        preview = blocked.get_preview()
+        self.assertTrue(preview["blocked"])
+        self.assertTrue(any(i["level"] == "block" and "Ghost DocType" in i["items"][0] for i in preview["issues"]))
+        self.assertRaises(frappe.ValidationError, blocked.apply_builder_result)
+
+        skipped = self.paste_builder(text, skip_missing_doctypes=1)
+        result = skipped.build_permissions()
+        self.assertFalse(skipped.blocked)
+        self.assertNotIn(("Ghost DocType", 0, 0), result)
+        self.assertIn((self.doctype_a, 0, 0), result)
+        # Still reported, as information.
+        self.assertTrue(any(i["level"] == "info" for i in skipped.build_issues))
+
+    def test_unsupported_actions_block_until_skipped_and_skip_keeps_the_rule(self):
+        source = self.make_role()
+        self.add_std_perm(self.doctype_a, source, read=1, write=1)
+        text = self.copy_text(source, self.with_submit_on(self.doctype_a))
+
+        self.assertTrue(self.paste_builder(text).get_preview()["blocked"])
+
+        skipped = self.paste_builder(text, skip_unsupported_actions=1)
+        flags = skipped.build_permissions()[(self.doctype_a, 0, 0)]
+        self.assertEqual((flags["read"], flags["write"]), (1, 1))
+        self.assertEqual((flags["submit"], flags["cancel"]), (0, 0))
+
+    def test_pasted_permission_levels_are_a_warning_not_a_block(self):
+        source = self.make_role()
+        self.add_std_perm(self.doctype_a, source, permlevel=0, read=1)
+        self.add_std_perm(self.doctype_a, source, permlevel=1, read=1)
+        builder = self.paste_builder(self.copy_text(source))
+
+        builder.build_permissions()
+        self.assertFalse(builder.blocked)
+        self.assertTrue(any(i["level"] == "warn" for i in builder.build_issues))
+
+    def test_pasted_steps_honour_refine_filters(self):
+        source = self.make_role()
+        self.add_std_perm(self.doctype_a, source, read=1)
+        self.add_std_perm(self.doctype_b, source, read=1)
+        builder = self.paste_builder(self.copy_text(source), included_doctype=self.doctype_a)
+        self.assertEqual(set(builder.build_permissions()), {(self.doctype_a, 0, 0)})
+
+    def test_pasted_permissions_cant_be_restored_directly(self):
+        snapshot = transfer.import_text(self.copy_text(self.make_role()))
+        self._snapshots.append(snapshot)
+        doc = frappe.get_doc("Role Permissions Snapshot", snapshot)
+        self.assertEqual(doc.origin, "Imported")
+        self.assertRaises(frappe.ValidationError, doc.restore)
+
+    def test_paste_apply_writes_the_copied_permissions(self):
+        source, target = self.make_role(), self.make_role()
+        self.add_std_perm(self.doctype_a, source, read=1, write=1)
+        builder = self.paste_builder(self.copy_text(source), target=target)
+
+        builder.apply_builder_result()
+
+        self.assertEqual(self.effective(target, self.doctype_a), self.effective(source, self.doctype_a))
+
+    # --- telling the user what happened --------------------------------------------------
+
+    def test_dependent_actions_removed_by_remove_actions_are_reported(self):
+        role_a, role_b = self.make_role(), self.make_role()
+        # Custom rows: Frappe won't save Import on a non-importable test doctype.
+        self.add_custom_perm(self.doctype_a, role_a, read=1, write=1, create=1, **{"import": 1})
+        self.add_custom_perm(self.doctype_a, role_b, create=1)
+        builder = self.make_builder(self.make_role(), [
+            self.make_source_row(role_a),
+            self.make_source_row(role_b, action_effect="Remove Actions"),
+        ])
+
+        builder.build_permissions()
+
+        note = next(i for i in builder.build_issues if i["step"] == 2)
+        self.assertEqual(note["level"], "info")
+        self.assertIn("Import", note["items"][0])
+
+    def test_rules_left_with_no_actions_are_reported(self):
+        role_a, role_b = self.make_role(), self.make_role()
+        self.add_std_perm(self.doctype_a, role_a, read=1)
+        self.add_std_perm(self.doctype_a, role_b, read=1)
+        builder = self.make_builder(self.make_role(), [
+            self.make_source_row(role_a),
+            self.make_source_row(role_b, action_effect="Remove Actions"),
+        ])
+
+        self.assertEqual(builder.build_permissions(), {})
+        self.assertTrue(any(self.doctype_a in " ".join(i["items"]) and i["step"] is None for i in builder.build_issues))

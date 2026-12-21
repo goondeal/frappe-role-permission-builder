@@ -29,6 +29,7 @@ perm_builder.venn = function (kind) {
         remove_actions: fill(A_ONLY) + fill(LENS, 0.3) + ring(11) + ring(19),
         remove_doctypes: fill(A_ONLY) + ring(11) + ring(19),
         compare: fill(A_ONLY) + fill(B_ONLY, 0.45) + ring(11) + ring(19),
+        paste: `<circle cx="11" cy="10" r="9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2.5 2"/><path d="M15 10h12m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/>`,
     }[kind];
     return `<svg class="pb-venn" viewBox="0 0 30 20" width="30" height="20" aria-hidden="true">${parts || ""}</svg>`;
 };
@@ -144,6 +145,7 @@ perm_builder.render_table = function ($el, data, opts = {}) {
 
     $el.html(`
         <div class="pb-diff">
+            ${perm_builder.render_issues(data.issues, data.blocked)}
             <div class="pb-chips">
                 ${chips
                     .map(
@@ -309,6 +311,14 @@ perm_builder.confirm_and_run = function (frm, o) {
     frappe.call({ doc: frm.doc, method: o.preview_method, freeze: true }).then((r) => {
         const data = r.message;
         const s = data.summary;
+        if (data.blocked) {
+            frappe.msgprint({
+                title: __("This recipe can't be applied yet"),
+                message: perm_builder.render_issues(data.issues.filter((i) => i.level === "block"), true),
+                indicator: "red",
+            });
+            return;
+        }
         if (!s.added && !s.removed && !s.changed) {
             frappe.msgprint(__("Nothing to do: role {0} already has exactly these permissions.", [frm.doc.role]));
             return;
@@ -419,6 +429,12 @@ perm_builder.show_compare = function (role_a, role_b) {
 
 perm_builder.GOALS = [
     {
+        key: "paste",
+        kind: "paste",
+        title: __("Clone from another site"),
+        text: __("Paste permissions copied from a role on another site."),
+    },
+    {
         key: "clone",
         kind: "start",
         title: __("Clone a role"),
@@ -470,6 +486,7 @@ perm_builder.show_goal_picker = function (frm) {
         d.hide();
         const goal = this.dataset.goal;
         if (goal === "compare") perm_builder.show_compare();
+        else if (goal === "paste") perm_builder.show_paste_dialog(frm);
         else perm_builder.show_goal_form(frm, goal);
     });
     d.show();
@@ -597,4 +614,293 @@ perm_builder.fill_builder = function (frm, target, steps) {
     frm.set_value({ builder_behavior: "Take New", action_on_left_perms: "Delete" });
     frm.refresh_field("source_roles");
     frm.trigger("render_all");
+};
+
+// --- Issues (things the user should know about a build) ---------------------
+
+perm_builder.render_issues = function (issues, blocked) {
+    if (!(issues || []).length) return "";
+    const ORDER = { block: 0, warn: 1, info: 2 };
+    const sorted = [...issues].sort((a, b) => ORDER[a.level] - ORDER[b.level]);
+    return `<div class="pb-issues">
+        ${
+            blocked
+                ? `<div class="pb-issue-head">${esc(
+                      __("Apply is blocked until the problems below are resolved.")
+                  )}</div>`
+                : ""
+        }
+        ${sorted
+            .map(
+                (i) => `<details class="pb-issue pb-issue-${i.level}" ${i.level === "block" ? "open" : ""}>
+                    <summary>${esc(i.title)}</summary>
+                    ${i.items.length ? `<ul>${i.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+                    ${i.fix ? `<div class="pb-fix">${esc(i.fix)}</div>` : ""}
+                </details>`
+            )
+            .join("")}
+    </div>`;
+};
+
+// --- Copy permissions -----------------------------------------------------------
+
+perm_builder.show_copy_dialog = function (role) {
+    let text = "";
+    const d = new frappe.ui.Dialog({
+        title: __("Copy permissions"),
+        fields: [
+            { fieldtype: "Link", fieldname: "role", label: __("Role"), options: "Role", reqd: 1, default: role },
+            {
+                fieldtype: "MultiSelectList",
+                fieldname: "modules",
+                label: __("Only these modules"),
+                description: __("Leave empty to copy every module."),
+                get_data: (txt) => frappe.db.get_link_options("Module Def", txt),
+            },
+            { fieldtype: "HTML", fieldname: "summary" },
+        ],
+        primary_action_label: __("Copy to clipboard"),
+        primary_action() {
+            if (!text) return;
+            frappe.utils.copy_to_clipboard(text);
+            d.hide();
+            frappe.show_alert({
+                message: __("Copied. On the other site, open Role Permissions Builder and choose Clone from another site."),
+                indicator: "green",
+            });
+        },
+        secondary_action_label: __("Download file"),
+        secondary_action() {
+            if (!text) return;
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+            a.download = `${d.get_value("role")}-permissions.json`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        },
+    });
+    const $sum = d.fields_dict.summary.$wrapper;
+    const load = frappe.utils.debounce(() => {
+        text = "";
+        const r = d.get_value("role");
+        if (!r) {
+            $sum.html("");
+            return;
+        }
+        $sum.html(`<div class="text-muted">${esc(__("Reading permissions…"))}</div>`);
+        frappe
+            .xcall("perm_builder.api.copy_role_permissions", { role: r, modules: d.get_value("modules") || [] })
+            .then((t) => {
+                text = t;
+                const data = JSON.parse(t);
+                const doctypes = new Set(data.rules.map((x) => x.doctype)).size;
+                $sum.html(
+                    `<div class="pb-copy-sum">${perm_builder.venn("start")} <span>${esc(
+                        __("{0} rules on {1} doctypes", [data.rules.length, doctypes])
+                    )}</span></div>`
+                );
+            });
+    }, 300);
+    d.fields_dict.role.df.onchange = load;
+    d.fields_dict.modules.df.onchange = load;
+    d.show();
+    load();
+};
+
+// --- Paste permissions ------------------------------------------------------------
+
+perm_builder.show_paste_dialog = function (frm) {
+    let info = null;
+    const as_step = !frm.is_new() || (frm.doc.source_roles || []).length > 0;
+    const d = new frappe.ui.Dialog({
+        title: __("Paste permissions from another site"),
+        size: "large",
+        fields: [
+            { fieldtype: "HTML", fieldname: "input" },
+            { fieldtype: "HTML", fieldname: "report" },
+            {
+                fieldtype: "Link",
+                fieldname: "target",
+                label: __("Role to update on this site"),
+                options: "Role",
+                hidden: 1,
+                description: __("Pick an existing role, or choose “Create a new Role” in the list."),
+            },
+        ],
+        primary_action_label: as_step ? __("Add as a step") : __("Continue to preview"),
+        primary_action(v) {
+            if (!info || info.error) {
+                frappe.msgprint(__("Paste a permissions copy first."));
+                return;
+            }
+            if (!as_step && !v.target) {
+                frappe.msgprint(__("Pick the role to update on this site."));
+                return;
+            }
+            const skip_missing = $report.find(".pb-skip-missing").prop("checked") ? 1 : 0;
+            const skip_unsupported = $report.find(".pb-skip-unsupported").prop("checked") ? 1 : 0;
+            frappe
+                .xcall("perm_builder.api.import_pasted_permissions", { text: $text.val() })
+                .then((snap) => {
+                    d.hide();
+                    const step = {
+                        source_type: "Pasted Permissions",
+                        snapshot: snap.name,
+                        snapshot_label: snap.label,
+                        skip_missing_doctypes: skip_missing,
+                        skip_unsupported_actions: skip_unsupported,
+                    };
+                    if (!as_step) {
+                        return frappe.db.exists("Role Permissions Builder", v.target).then((exists) => {
+                            if (!exists) return perm_builder.fill_builder(frm, v.target, [step]);
+                            // One builder per role: add the paste to the existing one.
+                            perm_builder.pending_append = step;
+                            frappe.show_alert(
+                                __("Role {0} already has a builder. The pasted permissions were added to it as a step.", [v.target])
+                            );
+                            frappe.set_route("Form", "Role Permissions Builder", v.target);
+                        });
+                    }
+                    if (as_step) {
+                        frm.add_child("source_roles", { action_effect: "Add", on_conflict: "Combine Actions", ...step });
+                        frm.refresh_field("source_roles");
+                        frm.dirty();
+                        frm.trigger("render_all");
+                    }
+                });
+        },
+    });
+
+    d.fields_dict.input.$wrapper.html(`
+        <textarea class="form-control pb-paste" rows="7" spellcheck="false"
+            placeholder="${esc(__("Paste the copied permissions here"))}"></textarea>
+        <div class="pb-file">${esc(__("or"))} <label class="btn btn-default btn-xs">${esc(
+            __("choose a downloaded file")
+        )}<input type="file" accept=".json,application/json" hidden></label></div>`);
+    const $text = d.fields_dict.input.$wrapper.find("textarea");
+    const $report = d.fields_dict.report.$wrapper;
+
+    const check = (ok, level, title, body = "") =>
+        `<div class="pb-check pb-check-${level}"><i>${ok ? "✓" : level === "block" ? "✕" : "!"}</i>
+            <div><b>${esc(title)}</b>${body}</div></div>`;
+    const list = (items) => `<ul>${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+    const skip_box = (cls, label) =>
+        `<label class="pb-skip"><input type="checkbox" class="${cls}"> ${esc(label)}</label>`;
+
+    const render = () => {
+        if (!info) {
+            $report.html("");
+            return;
+        }
+        if (info.error) {
+            $report.html(check(false, "block", info.error));
+            d.set_df_property("target", "hidden", 1);
+            return;
+        }
+        const missing = Object.entries(info.missing);
+        const unsupported = Object.entries(info.unsupported);
+        const levels = Object.entries(info.levels);
+        $report.html(`
+            <div class="pb-paste-head">
+                ${perm_builder.venn("paste")}
+                <div><b>${esc(info.role)}</b> · ${esc(__("from {0}", [info.site]))}
+                <div class="text-muted small">${esc(
+                    __("{0} rules on {1} doctypes · copied {2}", [
+                        info.rule_count,
+                        info.doctype_count,
+                        frappe.datetime.comment_when(info.exported_at),
+                    ])
+                )}</div></div>
+            </div>
+            <div class="pb-checks">
+                ${check(true, "ok", __("The copy is complete and unchanged."))}
+                ${
+                    missing.length
+                        ? check(
+                              false,
+                              "block",
+                              __("{0} doctype(s) don't exist on this site", [missing.length]),
+                              list(missing.map(([dt, why]) => `${dt} (${why})`)) +
+                                  skip_box("pb-skip-missing", __("Skip them and copy the rest"))
+                          )
+                        : check(true, "ok", __("Every doctype exists on this site."))
+                }
+                ${
+                    unsupported.length
+                        ? check(
+                              false,
+                              "block",
+                              __("{0} doctype(s) here don't support some copied actions", [unsupported.length]),
+                              list(
+                                  unsupported.map(
+                                      ([dt, bad]) =>
+                                          `${dt}: ${Object.entries(bad)
+                                              .map(([f, why]) => `${__(frappe.unscrub(f))} (${why})`)
+                                              .join("; ")}`
+                                  )
+                              ) + skip_box("pb-skip-unsupported", __("Drop only those actions and keep the rest of each rule"))
+                          )
+                        : ""
+                }
+                ${
+                    levels.length
+                        ? check(
+                              false,
+                              "warn",
+                              __("Permission levels may protect different fields here"),
+                              list(levels.map(([dt, lv]) => __("{0}: level {1}", [dt, lv.join(", ")])))
+                          )
+                        : ""
+                }
+                ${
+                    info.versions.length
+                        ? check(
+                              false,
+                              "warn",
+                              __("{0} app(s) are on a different version here", [info.versions.length]),
+                              list(
+                                  info.versions.map((v) =>
+                                      __("{0}: {1} there, {2} here", [v.app, v.source || "?", v.here || "?"])
+                                  )
+                              )
+                          )
+                        : ""
+                }
+            </div>
+            ${
+                missing.length || unsupported.length
+                    ? `<p class="text-muted small">${esc(
+                          __("You can also decide later: these choices are on the step in the builder, and Apply stays blocked until each problem is skipped.")
+                      )}</p>`
+                    : ""
+            }`);
+        if (!as_step) {
+            d.set_df_property("target", "hidden", 0);
+            if (!d.get_value("target") && info.role_exists) d.set_value("target", info.role);
+        }
+    };
+
+    const inspect = frappe.utils.debounce(() => {
+        const t = $text.val().trim();
+        if (!t) {
+            info = null;
+            render();
+            return;
+        }
+        frappe.xcall("perm_builder.api.inspect_pasted_permissions", { text: t }).then((r) => {
+            info = r;
+            render();
+        });
+    }, 300);
+    $text.on("input", inspect);
+    d.fields_dict.input.$wrapper.find("input[type=file]").on("change", function () {
+        const file = this.files[0];
+        if (!file) return;
+        file.text().then((t) => {
+            $text.val(t);
+            inspect();
+        });
+    });
+    d.show();
+    setTimeout(() => $text.trigger("focus"), 300);
 };

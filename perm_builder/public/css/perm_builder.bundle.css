@@ -108,3 +108,32 @@
 @media (prefers-reduced-motion: reduce) { .pb-goal { transition: none; } .pb-goal:hover { transform: none; } }
 
 .pb-preview-loading { opacity: .55; transition: opacity .2s; }
+
+/* --- Issues ------------------------------------------------------------------ */
+.pb-issues { display: grid; gap: 6px; margin-bottom: 12px; }
+.pb-issue-head { font-weight: 600; color: var(--text-on-red); }
+.pb-issue { border-radius: var(--border-radius-md); padding: 8px 12px; font-size: var(--text-sm); color: var(--text-color); border: 1px solid var(--border-color); }
+.pb-issue summary { cursor: pointer; font-weight: 600; }
+.pb-issue ul { margin: 6px 0 0; padding-inline-start: 18px; max-height: 180px; overflow: auto; }
+.pb-issue-block { background: var(--bg-red); border-color: var(--red-300); }
+.pb-issue-block summary { color: var(--text-on-red); }
+.pb-issue-warn { background: var(--bg-yellow); border-color: var(--yellow-300); }
+.pb-issue-info { background: var(--subtle-fg); }
+.pb-fix { margin-top: 6px; font-weight: 500; }
+
+/* --- Copy / paste -------------------------------------------------------------- */
+.pb-copy-sum { display: flex; gap: 10px; align-items: center; font-size: var(--text-md); padding: 4px 0; }
+.pb-paste { font-family: var(--font-stack-monospace, monospace); font-size: var(--text-sm); }
+.pb-file { margin: 6px 0 12px; font-size: var(--text-sm); color: var(--text-muted); }
+.pb-file label { margin: 0 0 0 4px; cursor: pointer; }
+.pb-paste-head { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: var(--border-radius-md); background: var(--subtle-fg); margin-bottom: 10px; }
+.pb-paste-head .pb-venn { width: 36px; height: 24px; }
+.pb-checks { display: grid; gap: 8px; margin-bottom: 8px; }
+.pb-check { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; font-size: var(--text-sm); }
+.pb-check > i { font-style: normal; font-weight: 700; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; }
+.pb-check-ok > i { background: var(--bg-green); color: var(--text-on-green); }
+.pb-check-block > i { background: var(--bg-red); color: var(--text-on-red); }
+.pb-check-warn > i { background: var(--bg-yellow); color: var(--text-on-yellow); }
+.pb-check ul { margin: 4px 0; padding-inline-start: 18px; max-height: 140px; overflow: auto; color: var(--text-muted); }
+.pb-skip { display: flex; gap: 8px; align-items: center; margin: 4px 0 0; font-weight: 500; cursor: pointer; }
+.pb-skip input { margin: 0; }

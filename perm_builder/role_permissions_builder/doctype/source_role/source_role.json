@@ -6,10 +6,15 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "source_type",
   "source_role",
+  "snapshot",
+  "snapshot_label",
   "action_effect",
   "on_conflict",
   "column_break_icsx",
+  "skip_missing_doctypes",
+  "skip_unsupported_actions",
   "section_break_zkyp",
   "selected_levels",
   "if_owner_status",
@@ -20,13 +25,42 @@
  ],
  "fields": [
   {
+   "fieldname": "source_type",
+   "fieldtype": "Select",
+   "label": "Source",
+   "options": "Role\nPasted Permissions",
+   "default": "Role",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
    "fieldname": "source_role",
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Role",
    "options": "Role",
-   "reqd": 1,
-   "columns": 3
+   "columns": 2,
+   "depends_on": "eval: doc.source_type !== 'Pasted Permissions'",
+   "mandatory_depends_on": "eval: doc.source_type !== 'Pasted Permissions'"
+  },
+  {
+   "fieldname": "snapshot",
+   "fieldtype": "Link",
+   "label": "Pasted Permissions",
+   "options": "Role Permissions Snapshot",
+   "depends_on": "eval: doc.source_type === 'Pasted Permissions'",
+   "mandatory_depends_on": "eval: doc.source_type === 'Pasted Permissions'",
+   "description": "Permissions pasted from another site, or any snapshot taken here.",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "snapshot_label",
+   "fieldtype": "Data",
+   "label": "Pasted Permissions Label",
+   "fetch_from": "snapshot.label",
+   "read_only": 1,
+   "hidden": 1
   },
   {
    "default": "Add",
@@ -35,7 +69,7 @@
    "label": "Step Action",
    "options": "Add\nKeep Only Common\nRemove Actions\nRemove Doctypes",
    "in_list_view": 1,
-   "columns": 3,
+   "columns": 2,
    "description": "Ignored on the first step, which is always the starting role."
   },
   {
@@ -54,6 +88,20 @@
    "fieldtype": "Column Break"
   },
   {
+   "fieldname": "skip_missing_doctypes",
+   "fieldtype": "Check",
+   "label": "Skip Doctypes That Don't Exist Here",
+   "depends_on": "eval: doc.source_type === 'Pasted Permissions'",
+   "description": "Off: the builder stops and lists them. On: they are left out, and still listed in the preview."
+  },
+  {
+   "fieldname": "skip_unsupported_actions",
+   "fieldtype": "Check",
+   "label": "Skip Actions This Site Doesn't Support",
+   "depends_on": "eval: doc.source_type === 'Pasted Permissions'",
+   "description": "For example Submit on a doctype that is not submittable here. Off: the builder stops and lists them. On: only those actions are dropped; the rest of each rule is kept."
+  },
+  {
    "fieldname": "section_break_zkyp",
    "fieldtype": "Section Break",
    "label": "Refine",
@@ -63,7 +111,7 @@
    "description": "Leave empty to consider all levels, or select one or more space-separated integers of permlevel values.",
    "fieldname": "selected_levels",
    "fieldtype": "Data",
-   "in_list_view": 1,
+   "in_list_view": 0,
    "label": "Selected Levels",
    "columns": 1
   },
@@ -82,7 +130,8 @@
    "in_list_view": 0,
    "label": "Included Permissions Type",
    "options": "Standard\nCustom\nBoth",
-   "description": "Both: the permissions the role actually has (custom rules replace standard ones on customized doctypes)."
+   "description": "Both: the permissions the role actually has (custom rules replace standard ones on customized doctypes).",
+   "depends_on": "eval: doc.source_type !== 'Pasted Permissions'"
   },
   {
    "fieldname": "column_break_refine",
@@ -107,7 +156,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-12-19 16:00:00.000000",
+ "modified": "2026-12-21 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Role Permissions Builder",
  "name": "Source Role",

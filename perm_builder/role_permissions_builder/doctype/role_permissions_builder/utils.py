@@ -168,14 +168,15 @@ def add_perm_to_map(perm_map, perm):
     perm_map[key] = union_perm_flags(perm_map[key], flags) if key in perm_map else flags
 
 
-def merge_perm_maps(current, new, action_effect, on_conflict=None):
+def merge_perm_maps(current, new, action_effect, on_conflict=None, notes=None):
     """Combine the result built so far (`current`) with one step's role
     (`new`) according to the step's action (see enums.ActionEffect):
         - Add: every rule from both. Rules both define are resolved by
           `on_conflict` (Combine Actions / Keep Current / Take New).
         - Keep Only Common: only rules both define, with the actions both grant.
         - Remove Actions: take away from `current` the actions `new` grants,
-          plus the actions that depend on them.
+          plus the actions that depend on them. If `notes` is a list, each
+          rule that lost dependent actions is appended as (key, [actions]).
         - Remove Doctypes: drop every rule on any doctype `new` covers.
     """
     if action_effect == enums.ActionEffect.ADD.value:
@@ -197,8 +198,13 @@ def merge_perm_maps(current, new, action_effect, on_conflict=None):
         result = dict(current)
         for key, flags in new.items():
             if key in result:
-                result[key] = drop_orphaned_flags(
-                    result[key], subtract_perm_flags(result[key], flags))
+                subtracted = subtract_perm_flags(result[key], flags)
+                cascaded = drop_orphaned_flags(result[key], subtracted)
+                if notes is not None:
+                    extra = [f for f in PERM_FLAGS if subtracted[f] and not cascaded[f]]
+                    if extra:
+                        notes.append((key, extra))
+                result[key] = cascaded
         return result
 
     if action_effect == enums.ActionEffect.REMOVE_DOCTYPES.value:
@@ -232,6 +238,28 @@ def build_source_role_filters(source_role_row):
     elif source_role_row.excluded_doctype:
         filters["parent"] = ("!=", source_role_row.excluded_doctype)
     return filters
+
+
+def filter_perm_map(perm_map, source_role_row):
+    """Apply a step's Refine filters to a permission map that didn't come
+    from the database (a pasted or snapshotted set): the same filters
+    build_source_role_filters gives the database."""
+    row = source_role_row
+    levels = set(row.selected_levels_tuple or ())
+
+    def keep(key):
+        doctype, level, if_owner = key
+        if levels and level not in levels:
+            return False
+        if row.if_owner_status == "If Owner" and not if_owner:
+            return False
+        if row.if_owner_status == "If Not Owner" and if_owner:
+            return False
+        if row.included_doctype:
+            return doctype == row.included_doctype
+        return doctype != row.excluded_doctype
+
+    return {k: v for k, v in perm_map.items() if keep(k)}
 
 
 def get_role_std_permissions(role, filters=None):
