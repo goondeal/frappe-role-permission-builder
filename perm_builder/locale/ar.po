@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Role Permissions Builder VERSION\n"
 "Report-Msgid-Bugs-To: ahmed.salamony497@gmail.com\n"
-"POT-Creation-Date: 2026-12-21 09:12+0000\n"
-"PO-Revision-Date: 2026-12-21 10:00+0000\n"
+"POT-Creation-Date: 2026-12-21 10:06+0000\n"
+"PO-Revision-Date: 2026-12-21 10:06+0000\n"
 "Last-Translator: ahmed.salamony497@gmail.com\n"
 "Language: ar\n"
 "Language-Team: ahmed.salamony497@gmail.com\n"
@@ -18,73 +18,85 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.16.0\n"
 
-#: perm_builder/public/js/perm_builder.bundle.js:280
+#: perm_builder/public/js/perm_builder.bundle.js:282
 msgid "(level {0})"
 msgstr "(المستوى {0})"
 
-#: perm_builder/public/js/perm_builder.bundle.js:281
+#: perm_builder/public/js/perm_builder.bundle.js:283
 msgid "(own documents)"
 msgstr "(مستنداته فقط)"
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:153
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:192
 msgid "(pick a role)"
 msgstr "(اختر دورًا)"
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:181
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:190
+msgid "(pick pasted permissions)"
+msgstr "(اختر الصلاحيات الملصقة)"
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:220
 msgid "(pick the target role)"
 msgstr "(اختر الدور المستهدف)"
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:122
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:150
 msgid "1 active user has this role."
 msgstr "مستخدم نشط واحد لديه هذا الدور."
 
-#: perm_builder/public/js/perm_builder.bundle.js:138
+#: perm_builder/public/js/perm_builder.bundle.js:139
 msgid "1 thing to check"
 msgstr "أمر واحد يحتاج إلى مراجعة"
 
-#: perm_builder/public/js/perm_builder.bundle.js:129
+#: perm_builder/public/js/perm_builder.bundle.js:130
 msgid "1 user has this role"
 msgstr "مستخدم واحد لديه هذا الدور"
 
-#: perm_builder/public/js/perm_builder.bundle.js:437
+#: perm_builder/public/js/perm_builder.bundle.js:453
 msgid "A base role with only what they all have in common."
 msgstr "دور أساسي يضم فقط ما تشترك فيه جميعها."
 
 #. Option for the 'Step Action' (Select) field in DocType 'Source Role'
-#: perm_builder/public/js/perm_builder.bundle.js:39
+#: perm_builder/public/js/perm_builder.bundle.js:40
 #: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
 msgid "Add"
 msgstr ""
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:148
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:180
 msgid "Add a step below. The first step is the role you start from."
 msgstr "أضف خطوة أدناه. الخطوة الأولى هي الدور الذي تبدأ منه."
 
-#: perm_builder/public/js/perm_builder.bundle.js:78
+#: perm_builder/public/js/perm_builder.bundle.js:730
+msgid "Add as a step"
+msgstr "إضافتها كخطوة"
+
+#: perm_builder/public/js/perm_builder.bundle.js:79
 msgid "Add to it"
 msgstr "الإضافة إليه"
 
-#: perm_builder/public/js/perm_builder.bundle.js:336
+#: perm_builder/public/js/perm_builder.bundle.js:346
 msgid "Affects 1 user"
 msgstr "يؤثر على مستخدم واحد"
 
-#: perm_builder/public/js/perm_builder.bundle.js:336
+#: perm_builder/public/js/perm_builder.bundle.js:346
 msgid "Affects {0} users"
 msgstr "يؤثر على {0} من المستخدمين"
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:51
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:75
 msgid "All Snapshots of This Role"
 msgstr "كل اللقطات لهذا الدور"
 
-#: perm_builder/public/js/perm_builder.bundle.js:165
+#: perm_builder/public/js/perm_builder.bundle.js:167
 msgid "All rules"
 msgstr "كل القواعد"
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:259
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:300
 msgid "Apply changes"
 msgstr "تطبيق التغييرات"
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:35
+#: perm_builder/public/js/perm_builder.bundle.js:629
+msgid "Apply is blocked until the problems below are resolved."
+msgstr "التطبيق متوقف حتى تُحل المشكلات أدناه."
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:50
 msgid "Apply to Role"
 msgstr "تطبيق على الدور"
 
@@ -94,19 +106,19 @@ msgstr "تطبيق على الدور"
 msgid "Apply to the Target Role"
 msgstr "التطبيق على الدور المستهدف"
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:255
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:296
 msgid "Apply to {0}"
 msgstr "تطبيق على {0}"
 
-#: perm_builder/public/js/perm_builder.bundle.js:241
+#: perm_builder/public/js/perm_builder.bundle.js:243
 msgid "Applying this would not change anything."
 msgstr "لن يغيّر التطبيق أي شيء."
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.py:76
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.py:167
 msgid "Before applying builder {0}"
 msgstr "قبل تطبيق المنشئ {0}"
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.py:40
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.py:56
 msgid "Before restoring snapshot {0}"
 msgstr "قبل استعادة اللقطة {0}"
 
@@ -134,7 +146,7 @@ msgstr "كلاهما: الصلاحيات التي يملكها الدور فعل
 msgid "Both: the permissions the role actually has."
 msgstr "كلاهما: الصلاحيات التي يملكها الدور فعليًا."
 
-#: perm_builder/public/js/perm_builder.bundle.js:557
+#: perm_builder/public/js/perm_builder.bundle.js:574
 msgid "Build preview"
 msgstr "إنشاء المعاينة"
 
@@ -143,26 +155,30 @@ msgstr "إنشاء المعاينة"
 msgid "Builder"
 msgstr "المنشئ"
 
-#: perm_builder/public/js/perm_builder.bundle.js:79
+#: perm_builder/public/js/perm_builder.bundle.js:80
 msgid "Built actions are added. Nothing is taken away."
 msgstr "تُضاف الإجراءات المبنية، ولا يُحذف أي شيء."
 
-#: perm_builder/public/js/perm_builder.bundle.js:63
+#: perm_builder/public/js/perm_builder.bundle.js:64
 msgid "Built rules replace matching ones. Everything else stays."
 msgstr "تحل القواعد المبنية محل القواعد المطابقة، ويبقى كل ما عداها."
 
-#: perm_builder/public/js/perm_builder.bundle.js:195
+#: perm_builder/public/js/perm_builder.bundle.js:197
 msgid "Changed"
 msgstr "تغيّرت"
 
-#: perm_builder/public/js/perm_builder.bundle.js:163
+#: perm_builder/public/js/perm_builder.bundle.js:165
 msgid "Changes only"
 msgstr "التغييرات فقط"
 
-#: perm_builder/public/js/perm_builder.bundle.js:424
-#: perm_builder/public/js/perm_builder.bundle.js:498
+#: perm_builder/public/js/perm_builder.bundle.js:440
+#: perm_builder/public/js/perm_builder.bundle.js:515
 msgid "Clone a role"
 msgstr "استنساخ دور"
+
+#: perm_builder/public/js/perm_builder.bundle.js:434
+msgid "Clone from another site"
+msgstr "استنساخ من موقع آخر"
 
 #. Option for the 'When the Role Already Has the Rule' (Select) field in
 #. DocType 'Role Permissions Builder'
@@ -179,12 +195,12 @@ msgstr "دمج الإجراءات"
 msgid "Combine Actions: keep the actions of both. Keep Current: keep the rule as built so far. Take New: use this role's rule."
 msgstr "دمج الإجراءات: الاحتفاظ بإجراءات الاثنين. الإبقاء على الحالي: الاحتفاظ بالقاعدة كما بُنيت حتى الآن. أخذ الجديد: استخدام قاعدة هذا الدور."
 
-#: perm_builder/public/js/perm_builder.bundle.js:430
-#: perm_builder/public/js/perm_builder.bundle.js:503
+#: perm_builder/public/js/perm_builder.bundle.js:446
+#: perm_builder/public/js/perm_builder.bundle.js:520
 msgid "Combine roles"
 msgstr "دمج أدوار"
 
-#: perm_builder/public/js/perm_builder.bundle.js:511
+#: perm_builder/public/js/perm_builder.bundle.js:528
 msgid "Combine their actions"
 msgstr "دمج إجراءاتها"
 
@@ -192,18 +208,57 @@ msgstr "دمج إجراءاتها"
 msgid "Compare Roles"
 msgstr "مقارنة الأدوار"
 
-#: perm_builder/public/js/perm_builder.bundle.js:389
-#: perm_builder/public/js/perm_builder.bundle.js:448
+#: perm_builder/public/js/perm_builder.bundle.js:399
+#: perm_builder/public/js/perm_builder.bundle.js:464
 msgid "Compare roles"
 msgstr "مقارنة الأدوار"
 
-#: perm_builder/public/js/perm_builder.bundle.js:407
+#: perm_builder/public/js/perm_builder.bundle.js:417
 msgid "Comparing…"
 msgstr "جارٍ المقارنة…"
 
-#: perm_builder/public/js/perm_builder.bundle.js:499
+#: perm_builder/public/js/perm_builder.bundle.js:730
+msgid "Continue to preview"
+msgstr "المتابعة إلى المعاينة"
+
+#. Label of the exported_at (Datetime) field in DocType 'Role Permissions
+#. Snapshot'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.json
+msgid "Copied At"
+msgstr "وقت النسخ"
+
+#. Label of the source_section (Section Break) field in DocType 'Role
+#. Permissions Snapshot'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.json
+msgid "Copied From"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:668
+msgid "Copied. On the other site, open Role Permissions Builder and choose Clone from another site."
+msgstr "تم النسخ. في الموقع الآخر، افتح منشئ صلاحيات الأدوار واختر «استنساخ من موقع آخر»."
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:26
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:30
+msgid "Copy / Paste"
+msgstr "نسخ / لصق"
+
+#: perm_builder/public/js/role.js:9
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:28
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.js:37
+msgid "Copy Permissions"
+msgstr "نسخ الصلاحيات"
+
+#: perm_builder/public/js/perm_builder.bundle.js:650
+msgid "Copy permissions"
+msgstr "نسخ الصلاحيات"
+
+#: perm_builder/public/js/perm_builder.bundle.js:516
 msgid "Copy permissions from"
 msgstr "نسخ الصلاحيات من"
+
+#: perm_builder/public/js/perm_builder.bundle.js:662
+msgid "Copy to clipboard"
+msgstr "نسخ إلى الحافظة"
 
 #. Option for the 'Included Permissions Type' (Select) field in DocType 'Role
 #. Permissions Builder'
@@ -214,7 +269,7 @@ msgstr "نسخ الصلاحيات من"
 msgid "Custom"
 msgstr ""
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:217
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:256
 msgid "Custom combination of the two options below."
 msgstr "تركيبة مخصصة من الخيارين أدناه."
 
@@ -230,23 +285,27 @@ msgstr "القيم الافتراضية للخطوات الجديدة"
 msgid "Delete"
 msgstr ""
 
-#: perm_builder/public/js/perm_builder.bundle.js:163
+#: perm_builder/public/js/perm_builder.bundle.js:165
 msgid "Differences only"
 msgstr "الاختلافات فقط"
 
-#: perm_builder/public/js/perm_builder.bundle.js:199
+#: perm_builder/public/js/perm_builder.bundle.js:201
 msgid "Different"
 msgstr "مختلفة"
 
-#: perm_builder/public/js/perm_builder.bundle.js:183
+#: perm_builder/public/js/perm_builder.bundle.js:185
 msgid "Document Type"
 msgstr ""
 
-#: perm_builder/public/js/perm_builder.bundle.js:361
+#: perm_builder/public/js/perm_builder.bundle.js:371
 msgid "Done"
 msgstr ""
 
-#: perm_builder/public/js/perm_builder.bundle.js:544
+#: perm_builder/public/js/perm_builder.bundle.js:672
+msgid "Download file"
+msgstr "تنزيل ملف"
+
+#: perm_builder/public/js/perm_builder.bundle.js:561
 msgid "Every doctype they cover, completely"
 msgstr "كل أنواع المستندات التي تغطيها، بالكامل"
 
@@ -255,33 +314,39 @@ msgstr "كل أنواع المستندات التي تغطيها، بالكام�
 msgid "Excluded Doctype"
 msgstr "نوع المستند المستثنى"
 
-#: perm_builder/public/js/perm_builder.bundle.js:71
+#: perm_builder/public/js/perm_builder.bundle.js:72
 msgid "Existing rules stay untouched. New rules are added."
 msgstr "تبقى القواعد الحالية كما هي، وتُضاف القواعد الجديدة."
 
-#: perm_builder/public/js/perm_builder.bundle.js:436
-#: perm_builder/public/js/perm_builder.bundle.js:523
+#: perm_builder/public/js/perm_builder.bundle.js:452
+#: perm_builder/public/js/perm_builder.bundle.js:540
 msgid "Find what roles share"
 msgstr "إيجاد ما تشترك فيه الأدوار"
 
-#: perm_builder/public/js/perm_builder.bundle.js:208
+#. Description of the 'Skip Actions This Site Doesn't Support' (Check) field in
+#. DocType 'Source Role'
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "For example Submit on a doctype that is not submittable here. Off: the builder stops and lists them. On: only those actions are dropped; the rest of each rule is kept."
+msgstr "مثل التسجيل على نوع مستند لا يقبل التسجيل هنا. عند الإيقاف: يتوقف المنشئ ويعرضها. عند التفعيل: تُحذف هذه الإجراءات فقط ويبقى باقي كل قاعدة."
+
+#: perm_builder/public/js/perm_builder.bundle.js:210
 msgctxt "Permission change"
 msgid "Gained"
 msgstr "مكتسَب"
 
-#: perm_builder/public/js/perm_builder.bundle.js:291
+#: perm_builder/public/js/perm_builder.bundle.js:293
 msgid "Gains {0} on {1}"
 msgstr "يكتسب {0} على {1}"
 
-#: perm_builder/public/js/perm_builder.bundle.js:284
+#: perm_builder/public/js/perm_builder.bundle.js:286
 msgid "Gets access to {0}: {1}"
 msgstr "يحصل على وصول إلى {0}: {1}"
 
-#: perm_builder/public/js/perm_builder.bundle.js:425
+#: perm_builder/public/js/perm_builder.bundle.js:441
 msgid "Give a role exactly the permissions of another."
 msgstr "منح دور نفس صلاحيات دور آخر تمامًا."
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:205
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:244
 msgid "How to apply"
 msgstr "طريقة التطبيق"
 
@@ -313,6 +378,12 @@ msgstr "حالة المالك"
 #: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
 msgid "Ignored on the first step, which is always the starting role."
 msgstr "يُتجاهل في الخطوة الأولى، فهي دائمًا الدور الذي تبدأ منه."
+
+#. Option for the 'Origin' (Select) field in DocType 'Role Permissions
+#. Snapshot'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.json
+msgid "Imported"
+msgstr "مستوردة"
 
 #. Label of the included_doctype (Link) field in DocType 'Source Role'
 #: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
@@ -347,64 +418,131 @@ msgstr "الإبقاء على الحالي"
 msgid "Keep Only Common"
 msgstr "الإبقاء على المشترك فقط"
 
-#: perm_builder/public/js/perm_builder.bundle.js:40
+#: perm_builder/public/js/perm_builder.bundle.js:41
 msgid "Keep only what's also in"
 msgstr "الإبقاء فقط على ما يوجد أيضًا في"
+
+#. Label of the label (Data) field in DocType 'Role Permissions Snapshot'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.json
+msgid "Label"
+msgstr ""
 
 #. Description of the 'Selected Levels' (Data) field in DocType 'Source Role'
 #: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
 msgid "Leave empty to consider all levels, or select one or more space-separated integers of permlevel values."
 msgstr "اتركه فارغًا لاعتبار كل المستويات، أو أدخل رقمًا أو أكثر من مستويات الصلاحية مفصولة بمسافات."
 
-#: perm_builder/public/js/perm_builder.bundle.js:92
+#: perm_builder/public/js/perm_builder.bundle.js:657
+msgid "Leave empty to copy every module."
+msgstr "اتركه فارغًا لنسخ كل الوحدات."
+
+#: perm_builder/public/js/perm_builder.bundle.js:93
 msgid "Level {0}"
 msgstr "المستوى {0}"
 
-#: perm_builder/public/js/perm_builder.bundle.js:286
+#: perm_builder/public/js/perm_builder.bundle.js:288
 msgid "Loses all access to {0}"
 msgstr "يفقد كل وصول إلى {0}"
 
-#: perm_builder/public/js/perm_builder.bundle.js:290
+#: perm_builder/public/js/perm_builder.bundle.js:292
 msgid "Loses {0} on {1}"
 msgstr "يفقد {0} على {1}"
 
-#: perm_builder/public/js/perm_builder.bundle.js:209
+#: perm_builder/public/js/perm_builder.bundle.js:211
 msgctxt "Permission change"
 msgid "Lost"
 msgstr "مفقود الصلاحية"
 
-#: perm_builder/public/js/perm_builder.bundle.js:193
+#: perm_builder/public/js/perm_builder.bundle.js:195
 msgid "New"
 msgstr ""
 
-#: perm_builder/public/js/perm_builder.bundle.js:243
+#: perm_builder/public/js/perm_builder.bundle.js:245
 msgid "No rules match."
 msgstr "لا توجد قواعد مطابقة."
 
-#: perm_builder/public/js/perm_builder.bundle.js:313
+#: perm_builder/public/js/perm_builder.bundle.js:323
 msgid "Nothing to do: role {0} already has exactly these permissions."
 msgstr "لا يوجد ما يُفعل: الدور {0} لديه هذه الصلاحيات تمامًا."
 
-#: perm_builder/public/js/perm_builder.bundle.js:431
+#. Description of the 'Skip Doctypes That Don't Exist Here' (Check) field in
+#. DocType 'Source Role'
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Off: the builder stops and lists them. On: they are left out, and still listed in the preview."
+msgstr "عند الإيقاف: يتوقف المنشئ ويعرضها. عند التفعيل: تُستبعد، وتبقى معروضة في المعاينة."
+
+#: perm_builder/public/js/perm_builder.bundle.js:447
 msgid "One role with everything several roles can do."
 msgstr "دور واحد يستطيع كل ما تستطيعه عدة أدوار."
 
-#: perm_builder/public/js/perm_builder.bundle.js:70
+#: perm_builder/public/js/perm_builder.bundle.js:71
 msgid "Only add what's missing"
 msgstr "إضافة الناقص فقط"
 
-#: perm_builder/public/js/perm_builder.bundle.js:543
+#: perm_builder/public/js/perm_builder.bundle.js:560
 msgid "Only the actions they grant"
 msgstr "الإجراءات التي تمنحها فقط"
 
-#: perm_builder/public/js/perm_builder.bundle.js:197
-#: perm_builder/public/js/perm_builder.bundle.js:198
+#: perm_builder/public/js/perm_builder.bundle.js:656
+msgid "Only these modules"
+msgstr "هذه الوحدات فقط"
+
+#: perm_builder/public/js/perm_builder.bundle.js:199
+#: perm_builder/public/js/perm_builder.bundle.js:200
 msgid "Only {0}"
 msgstr "{0} فقط"
 
-#: perm_builder/public/js/perm_builder.bundle.js:93
+#. Label of the origin (Select) field in DocType 'Role Permissions Snapshot'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.json
+msgid "Origin"
+msgstr "المصدر"
+
+#: perm_builder/public/js/perm_builder.bundle.js:94
 msgid "Own documents only"
 msgstr "مستنداته فقط"
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:26
+msgid "Paste Permissions"
+msgstr "لصق الصلاحيات"
+
+#: perm_builder/public/js/perm_builder.bundle.js:733
+msgid "Paste a permissions copy first."
+msgstr "الصق نسخة الصلاحيات أولًا."
+
+#: perm_builder/public/js/perm_builder.bundle.js:435
+msgid "Paste permissions copied from a role on another site."
+msgstr "لصق صلاحيات منسوخة من دور في موقع آخر."
+
+#: perm_builder/public/js/perm_builder.bundle.js:716
+msgid "Paste permissions from another site"
+msgstr "لصق صلاحيات من موقع آخر"
+
+#: perm_builder/public/js/perm_builder.bundle.js:776
+msgid "Paste the copied permissions here"
+msgstr "الصق الصلاحيات المنسوخة هنا"
+
+#. Option for the 'Source' (Select) field in DocType 'Source Role'
+#. Label of the snapshot (Link) field in DocType 'Source Role'
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Pasted Permissions"
+msgstr "صلاحيات ملصقة"
+
+#. Label of the snapshot_label (Data) field in DocType 'Source Role'
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Pasted Permissions Label"
+msgstr "تسمية الصلاحيات الملصقة"
+
+#: perm_builder/role_permissions_builder/transfer.py:236
+msgid "Pasted from {0}"
+msgstr "ملصقة من {0}"
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.py:54
+msgid "Pasted permissions can't be restored directly. Use them as a step in a builder."
+msgstr "لا يمكن استعادة الصلاحيات الملصقة مباشرة. استخدمها كخطوة في منشئ."
+
+#: perm_builder/public/js/perm_builder.bundle.js:850
+msgid "Permission levels may protect different fields here"
+msgstr "قد تحمي مستويات الصلاحية حقولًا مختلفة هنا"
 
 #. Label of the section_break_perms (Section Break) field in DocType 'Role
 #. Permissions Snapshot'
@@ -413,28 +551,43 @@ msgstr "مستنداته فقط"
 msgid "Permissions"
 msgstr ""
 
-#: perm_builder/public/js/perm_builder.bundle.js:359
+#. Description of the 'Pasted Permissions' (Link) field in DocType 'Source
+#. Role'
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Permissions pasted from another site, or any snapshot taken here."
+msgstr "صلاحيات ملصقة من موقع آخر، أو أي لقطة أُخذت هنا."
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.js:12
+msgid "Permissions pasted from {0}. Use them as a step in a builder to preview and apply them."
+msgstr "صلاحيات ملصقة من {0}. استخدمها كخطوة في منشئ لمعاينتها وتطبيقها."
+
+#: perm_builder/public/js/perm_builder.bundle.js:369
 msgid "Permissions updated"
 msgstr "تم تحديث الصلاحيات"
 
-#: perm_builder/public/js/perm_builder.bundle.js:494
+#: perm_builder/public/js/perm_builder.bundle.js:511
+#: perm_builder/public/js/perm_builder.bundle.js:727
 msgid "Pick an existing role, or choose “Create a new Role” in the list."
 msgstr "اختر دورًا موجودًا، أو اختر «إنشاء دور جديد» من القائمة."
 
-#: perm_builder/public/js/perm_builder.bundle.js:560
+#: perm_builder/public/js/perm_builder.bundle.js:577
 msgid "Pick at least {0} roles."
 msgstr "اختر {0} أدوار على الأقل."
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:234
+#: perm_builder/public/js/perm_builder.bundle.js:737
+msgid "Pick the role to update on this site."
+msgstr "اختر الدور المراد تحديثه في هذا الموقع."
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:275
 msgid "Pick the target role and at least one step to see what would change."
 msgstr "اختر الدور المستهدف وخطوة واحدة على الأقل لترى ما سيتغيّر."
 
-#: perm_builder/public/js/perm_builder.bundle.js:505
-#: perm_builder/public/js/perm_builder.bundle.js:524
+#: perm_builder/public/js/perm_builder.bundle.js:522
+#: perm_builder/public/js/perm_builder.bundle.js:541
 msgid "Pick two or more."
 msgstr "اختر اثنين أو أكثر."
 
-#: perm_builder/public/js/perm_builder.bundle.js:404
+#: perm_builder/public/js/perm_builder.bundle.js:414
 msgid "Pick two roles to see what each can do that the other can't."
 msgstr "اختر دورين لترى ما يستطيعه كل منهما ولا يستطيعه الآخر."
 
@@ -450,6 +603,10 @@ msgstr "إعدادات جاهزة"
 #: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
 msgid "Preview"
 msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:690
+msgid "Reading permissions…"
+msgstr "جارٍ قراءة الصلاحيات…"
 
 #. Label of the steps_section (Section Break) field in DocType 'Role
 #. Permissions Builder'
@@ -474,51 +631,53 @@ msgstr "إزالة الإجراءات"
 msgid "Remove Doctypes"
 msgstr "إزالة أنواع المستندات"
 
-#: perm_builder/public/js/perm_builder.bundle.js:41
+#: perm_builder/public/js/perm_builder.bundle.js:42
 msgid "Remove actions granted by"
 msgstr "إزالة الإجراءات التي يمنحها"
 
-#: perm_builder/public/js/perm_builder.bundle.js:42
+#: perm_builder/public/js/perm_builder.bundle.js:43
 msgid "Remove doctypes covered by"
 msgstr "إزالة أنواع المستندات التي يغطيها"
 
-#: perm_builder/public/js/perm_builder.bundle.js:194
+#: perm_builder/public/js/perm_builder.bundle.js:196
 msgid "Removed"
 msgstr ""
 
-#: perm_builder/public/js/perm_builder.bundle.js:54
+#: perm_builder/public/js/perm_builder.bundle.js:55
 msgid "Replace completely"
 msgstr "الاستبدال الكامل"
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.js:13
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.js:34
 msgid "Restore"
 msgstr ""
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.js:7
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.js:28
 msgid "Restore This Snapshot"
 msgstr "استعادة هذه اللقطة"
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.js:9
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.js:30
 msgid "Restore {0}"
 msgstr "استعادة {0}"
 
-#: perm_builder/public/js/perm_builder.bundle.js:442
-#: perm_builder/public/js/perm_builder.bundle.js:530
+#: perm_builder/public/js/perm_builder.bundle.js:458
+#: perm_builder/public/js/perm_builder.bundle.js:547
 msgid "Restrict a role"
 msgstr "تقييد دور"
 
 #. Label of the role (Link) field in DocType 'Role Permissions Snapshot'
+#. Option for the 'Source' (Select) field in DocType 'Source Role'
 #. Label of the source_role (Link) field in DocType 'Source Role'
+#: perm_builder/public/js/perm_builder.bundle.js:652
 #: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.json
 #: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
 msgid "Role"
 msgstr ""
 
-#: perm_builder/public/js/perm_builder.bundle.js:392
+#: perm_builder/public/js/perm_builder.bundle.js:402
 msgid "Role A"
 msgstr "الدور أ"
 
-#: perm_builder/public/js/perm_builder.bundle.js:394
+#: perm_builder/public/js/perm_builder.bundle.js:404
 msgid "Role B"
 msgstr "الدور ب"
 
@@ -538,23 +697,31 @@ msgstr "لقطة صلاحيات الدور"
 msgid "Role Users"
 msgstr "مستخدمو الدور"
 
-#: perm_builder/public/js/perm_builder.bundle.js:491
+#: perm_builder/public/js/perm_builder.bundle.js:508
 msgid "Role to update"
 msgstr "الدور المراد تحديثه"
 
-#: perm_builder/public/js/perm_builder.bundle.js:571
+#: perm_builder/public/js/perm_builder.bundle.js:724
+msgid "Role to update on this site"
+msgstr "الدور المراد تحديثه في هذا الموقع"
+
+#: perm_builder/public/js/perm_builder.bundle.js:588
 msgid "Role {0} already has a builder. Open it instead?"
 msgstr "الدور {0} لديه منشئ بالفعل. هل تريد فتحه بدلًا من ذلك؟"
 
-#: perm_builder/public/js/perm_builder.bundle.js:371
+#: perm_builder/public/js/perm_builder.bundle.js:759
+msgid "Role {0} already has a builder. The pasted permissions were added to it as a step."
+msgstr "الدور {0} لديه منشئ بالفعل. أُضيفت الصلاحيات الملصقة إليه كخطوة."
+
+#: perm_builder/public/js/perm_builder.bundle.js:381
 msgid "Role {0}: {1} rules created, {2} updated, {3} deleted."
 msgstr "الدور {0}: أُنشئت {1} قواعد، وحُدّثت {2}، وحُذفت {3}."
 
-#: perm_builder/public/js/perm_builder.bundle.js:524
+#: perm_builder/public/js/perm_builder.bundle.js:541
 msgid "Roles"
 msgstr ""
 
-#: perm_builder/public/js/perm_builder.bundle.js:505
+#: perm_builder/public/js/perm_builder.bundle.js:522
 msgid "Roles to combine"
 msgstr "الأدوار المراد دمجها"
 
@@ -563,21 +730,25 @@ msgstr "الأدوار المراد دمجها"
 msgid "Rules"
 msgstr ""
 
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.py:67
+msgid "Rules left with no actions were dropped."
+msgstr "حُذفت القواعد التي لم يبقَ فيها أي إجراء."
+
 #. Label of the action_on_left_perms (Select) field in DocType 'Role
 #. Permissions Builder'
 #: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
 msgid "Rules the Build Doesn't Produce"
 msgstr "القواعد التي لا ينتجها البناء"
 
-#: perm_builder/public/js/perm_builder.bundle.js:200
+#: perm_builder/public/js/perm_builder.bundle.js:202
 msgid "Same"
 msgstr "متطابقة"
 
-#: perm_builder/public/js/perm_builder.bundle.js:159
+#: perm_builder/public/js/perm_builder.bundle.js:161
 msgid "Search doctypes"
 msgstr "البحث في أنواع المستندات"
 
-#: perm_builder/public/js/perm_builder.bundle.js:449
+#: perm_builder/public/js/perm_builder.bundle.js:465
 msgid "See what each of two roles can do that the other can't."
 msgstr "اعرف ما يستطيعه كل دور من دورين ولا يستطيعه الآخر."
 
@@ -589,19 +760,46 @@ msgstr "اعرف ما يستطيعه كل دور من دورين ولا يستط
 msgid "Selected Levels"
 msgstr "المستويات المحددة"
 
-#: perm_builder/public/js/perm_builder.bundle.js:249
+#: perm_builder/public/js/perm_builder.bundle.js:251
 msgid "Show {0} more"
 msgstr "عرض {0} أخرى"
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:48
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:53
+#. Label of the skip_unsupported_actions (Check) field in DocType 'Source Role'
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Skip Actions This Site Doesn't Support"
+msgstr "تخطي الإجراءات التي لا يدعمها هذا الموقع"
+
+#. Label of the skip_missing_doctypes (Check) field in DocType 'Source Role'
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Skip Doctypes That Don't Exist Here"
+msgstr "تخطي أنواع المستندات غير الموجودة هنا"
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:72
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:77
 msgid "Snapshots"
 msgstr "اللقطات"
 
+#. Label of the source_type (Select) field in DocType 'Source Role'
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Source"
+msgstr ""
+
+#. Label of the source_info (JSON) field in DocType 'Role Permissions Snapshot'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.json
+msgid "Source Apps and Doctypes"
+msgstr "تطبيقات وأنواع مستندات المصدر"
+
+#. Label of the source_role (Data) field in DocType 'Role Permissions Snapshot'
 #. Name of a DocType
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.json
 #: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
 msgid "Source Role"
 msgstr "الدور المصدر"
+
+#. Label of the source_site (Data) field in DocType 'Role Permissions Snapshot'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.json
+msgid "Source Site"
+msgstr "الموقع المصدر"
 
 #. Option for the 'Included Permissions Type' (Select) field in DocType 'Role
 #. Permissions Builder'
@@ -612,23 +810,23 @@ msgstr "الدور المصدر"
 msgid "Standard"
 msgstr ""
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:27
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:34
 msgid "Start From a Goal"
 msgstr "البدء من هدف"
 
-#: perm_builder/public/js/perm_builder.bundle.js:532
+#: perm_builder/public/js/perm_builder.bundle.js:549
 msgid "Start from"
 msgstr "البدء من"
 
-#: perm_builder/public/js/perm_builder.bundle.js:458
+#: perm_builder/public/js/perm_builder.bundle.js:474
 msgid "Start from scratch"
 msgstr "البدء من الصفر"
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:158
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:197
 msgid "Start from {0}"
 msgstr "البدء من {0}"
 
-#: perm_builder/public/js/perm_builder.bundle.js:184
+#: perm_builder/public/js/perm_builder.bundle.js:186
 msgid "Status"
 msgstr ""
 
@@ -636,6 +834,30 @@ msgstr ""
 #: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
 msgid "Step Action"
 msgstr "إجراء الخطوة"
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.py:59
+msgid "Step {0} also removed the actions that depend on the removed ones."
+msgstr "أزالت الخطوة {0} أيضًا الإجراءات المعتمدة على ما أُزيل."
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.py:113
+msgid "Step {0}: permission levels may protect different fields on this site than on the source site."
+msgstr "الخطوة {0}: قد تحمي مستويات الصلاحية حقولًا في هذا الموقع تختلف عن الموقع المصدر."
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.py:104
+msgid "Step {0}: skipping actions this site doesn't support."
+msgstr "الخطوة {0}: تخطي الإجراءات التي لا يدعمها هذا الموقع."
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.py:91
+msgid "Step {0}: skipping {1} doctype(s) that don't exist on this site."
+msgstr "الخطوة {0}: تخطي {1} من أنواع المستندات غير الموجودة في هذا الموقع."
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.py:108
+msgid "Step {0}: some actions aren't supported by these doctypes on this site."
+msgstr "الخطوة {0}: بعض الإجراءات لا تدعمها أنواع المستندات هذه في هذا الموقع."
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.py:95
+msgid "Step {0}: {1} doctype(s) don't exist on this site."
+msgstr "الخطوة {0}: {1} من أنواع المستندات غير موجودة في هذا الموقع."
 
 #. Label of the source_roles (Table) field in DocType 'Role Permissions
 #. Builder'
@@ -664,15 +886,15 @@ msgstr "أخذ الجديد"
 msgid "Take New: the built rule replaces it. Keep Current: leave it as it is. Combine Actions: keep the actions of both."
 msgstr "أخذ الجديد: تحل القاعدة المبنية محلها. الإبقاء على الحالي: تُترك كما هي. دمج الإجراءات: الاحتفاظ بإجراءات الاثنين."
 
-#: perm_builder/public/js/perm_builder.bundle.js:443
+#: perm_builder/public/js/perm_builder.bundle.js:459
 msgid "Take actions or whole doctypes away from a role."
 msgstr "سحب إجراءات أو أنواع مستندات كاملة من دور."
 
-#: perm_builder/public/js/perm_builder.bundle.js:541
+#: perm_builder/public/js/perm_builder.bundle.js:558
 msgid "Take away"
 msgstr "سحب"
 
-#: perm_builder/public/js/perm_builder.bundle.js:535
+#: perm_builder/public/js/perm_builder.bundle.js:552
 msgid "Take away what these roles grant"
 msgstr "سحب ما تمنحه هذه الأدوار"
 
@@ -681,12 +903,30 @@ msgstr "سحب ما تمنحه هذه الأدوار"
 msgid "Taken"
 msgstr "وقت الالتقاط"
 
+#. Option for the 'Origin' (Select) field in DocType 'Role Permissions
+#. Snapshot'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.json
+msgid "Taken Here"
+msgstr "مأخوذة هنا"
+
 #. Label of the role (Link) field in DocType 'Role Permissions Builder'
 #: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
 msgid "Target Role"
 msgstr "الدور المستهدف"
 
-#: perm_builder/public/js/perm_builder.bundle.js:513
+#: perm_builder/role_permissions_builder/transfer.py:128
+msgid "The copy has no permission rules."
+msgstr "النسخة لا تحتوي على قواعد صلاحيات."
+
+#: perm_builder/public/js/perm_builder.bundle.js:816
+msgid "The copy is complete and unchanged."
+msgstr "النسخة كاملة ولم تُعدَّل."
+
+#: perm_builder/role_permissions_builder/transfer.py:130
+msgid "The copy was cut short or edited after copying. Copy it again from the source site."
+msgstr "النسخة ناقصة أو عُدّلت بعد النسخ. انسخها مجددًا من الموقع المصدر."
+
+#: perm_builder/public/js/perm_builder.bundle.js:530
 msgid "The earlier role in the list wins"
 msgstr "الدور الأسبق في القائمة هو المعتمد"
 
@@ -696,75 +936,110 @@ msgstr "الدور الأسبق في القائمة هو المعتمد"
 msgid "The first step is always the starting role. Each later step combines the result so far with its role."
 msgstr "الخطوة الأولى هي دائمًا الدور الذي تبدأ منه. وكل خطوة لاحقة تجمع النتيجة حتى الآن مع دورها."
 
-#: perm_builder/public/js/perm_builder.bundle.js:512
+#: perm_builder/public/js/perm_builder.bundle.js:529
 msgid "The later role in the list wins"
 msgstr "الدور الأحدث في القائمة هو المعتمد"
 
-#: perm_builder/public/js/perm_builder.bundle.js:55
+#: perm_builder/public/js/perm_builder.bundle.js:56
 msgid "The role ends up with exactly the built permissions."
 msgstr "ينتهي الدور بالصلاحيات المبنية تمامًا."
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/utils.py:357
+#. Description of the 'Role' (Link) field in DocType 'Role Permissions
+#. Snapshot'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.json
+msgid "The role this snapshot was taken of, on this site."
+msgstr "الدور الذي أُخذت له هذه اللقطة في هذا الموقع."
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/utils.py:385
 msgid "The role will have no permissions at all."
 msgstr "لن يكون للدور أي صلاحيات على الإطلاق."
 
-#: perm_builder/public/js/perm_builder.bundle.js:349
+#: perm_builder/public/js/perm_builder.bundle.js:359
 msgid "The role's current permissions are saved as a snapshot first, so you can undo this."
 msgstr "تُحفظ صلاحيات الدور الحالية في لقطة أولًا، لتتمكن من التراجع عن ذلك."
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.js:10
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.js:31
 msgid "The role's permissions will be put back as they were when this snapshot was taken."
 msgstr "ستُعاد صلاحيات الدور كما كانت عند التقاط هذه اللقطة."
 
-#: perm_builder/public/js/perm_builder.bundle.js:242
+#: perm_builder/public/js/perm_builder.bundle.js:244
 msgid "The two roles have exactly the same permissions."
 msgstr "للدورين الصلاحيات نفسها تمامًا."
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:256
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:297
 msgid "These are the changes to role {0}."
 msgstr "هذه هي التغييرات على الدور {0}."
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:42
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:66
 msgid "This builder hasn't been applied yet, so there is nothing to undo."
 msgstr "لم يُطبَّق هذا المنشئ بعد، فلا يوجد ما يمكن التراجع عنه."
 
-#: perm_builder/public/js/perm_builder.bundle.js:536
+#: perm_builder/role_permissions_builder/transfer.py:125
+msgid "This copy was made by a newer version of Role Permissions Builder. Update the app on this site first."
+msgstr "هذه النسخة مصنوعة بإصدار أحدث من منشئ صلاحيات الأدوار. حدّث التطبيق في هذا الموقع أولًا."
+
+#: perm_builder/role_permissions_builder/transfer.py:123
+msgid "This isn't a permissions copy made by Role Permissions Builder."
+msgstr "هذه ليست نسخة صلاحيات من منشئ صلاحيات الأدوار."
+
+#: perm_builder/role_permissions_builder/transfer.py:121
+msgid "This isn't a permissions copy. Paste the whole text you copied, from the first { to the last }."
+msgstr "هذه ليست نسخة صلاحيات. الصق النص المنسوخ كاملًا، من أول { إلى آخر }."
+
+#: perm_builder/public/js/perm_builder.bundle.js:316
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.py:166
+msgid "This recipe can't be applied yet"
+msgstr "لا يمكن تطبيق هذه الخطوات بعد"
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.py:109
+msgid "Tick “Skip Actions This Site Doesn't Support” on step {0} to drop only those actions."
+msgstr "فعّل «تخطي الإجراءات التي لا يدعمها هذا الموقع» في الخطوة {0} لحذف تلك الإجراءات فقط."
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.py:96
+msgid "Tick “Skip Doctypes That Don't Exist Here” on step {0} to continue without them."
+msgstr "فعّل «تخطي أنواع المستندات غير الموجودة هنا» في الخطوة {0} للمتابعة بدونها."
+
+#: perm_builder/public/js/perm_builder.bundle.js:553
 msgid "Tip: keep a small role that holds just the risky actions, such as Delete or Cancel, and use it here."
 msgstr "نصيحة: احتفظ بدور صغير يضم الإجراءات الحساسة فقط، مثل الحذف أو الإلغاء، واستخدمه هنا."
 
-#: perm_builder/public/js/perm_builder.bundle.js:378
+#: perm_builder/public/js/perm_builder.bundle.js:388
 msgid "To undo, open the snapshot taken just before and restore it."
 msgstr "للتراجع، افتح اللقطة المأخوذة قبل التطبيق مباشرة واستعدها."
 
-#: perm_builder/public/js/perm_builder.bundle.js:196
+#: perm_builder/public/js/perm_builder.bundle.js:198
 msgid "Unchanged"
 msgstr ""
 
-#: perm_builder/public/js/perm_builder.bundle.js:363
+#: perm_builder/public/js/perm_builder.bundle.js:373
 msgid "Undo"
 msgstr ""
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:38
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:62
 msgid "Undo Last Apply"
 msgstr "التراجع عن آخر تطبيق"
 
-#: perm_builder/public/js/perm_builder.bundle.js:62
+#: perm_builder/public/js/perm_builder.bundle.js:63
 msgid "Update, built rules win"
 msgstr "التحديث، والقواعد المبنية هي المعتمدة"
 
-#: perm_builder/public/js/perm_builder.bundle.js:324
+#: perm_builder/public/js/perm_builder.bundle.js:334
 msgid "Updating permissions…"
 msgstr "جارٍ تحديث الصلاحيات…"
 
-#: perm_builder/public/js/perm_builder.bundle.js:548
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.js:17
+msgid "Use in New Builder"
+msgstr "استخدامها في منشئ جديد"
+
+#: perm_builder/public/js/perm_builder.bundle.js:565
 msgid "Use the starting role itself to restrict it in place."
 msgstr "استخدم دور البداية نفسه لتقييده مباشرة."
 
-#: perm_builder/public/js/perm_builder.bundle.js:339
+#: perm_builder/public/js/perm_builder.bundle.js:349
 msgid "What changes for {0}"
 msgstr "ما يتغيّر في {0}"
 
-#: perm_builder/public/js/perm_builder.bundle.js:455
+#: perm_builder/public/js/perm_builder.bundle.js:471
 msgid "What do you want to do?"
 msgstr "ماذا تريد أن تفعل؟"
 
@@ -779,127 +1054,206 @@ msgstr "عندما تكون القاعدة لدى الاثنين"
 msgid "When the Role Already Has the Rule"
 msgstr "عندما تكون القاعدة لدى الدور مسبقًا"
 
-#: perm_builder/public/js/perm_builder.bundle.js:509
+#: perm_builder/public/js/perm_builder.bundle.js:526
 msgid "When two roles define the same rule"
 msgstr "عندما يعرّف دوران القاعدة نفسها"
+
+#: perm_builder/public/js/perm_builder.bundle.js:873
+msgid "You can also decide later: these choices are on the step in the builder, and Apply stays blocked until each problem is skipped."
+msgstr "يمكنك القرار لاحقًا أيضًا: هذه الخيارات موجودة على الخطوة في المنشئ، ويبقى التطبيق متوقفًا حتى تُتخطى كل مشكلة."
+
+#: perm_builder/role_permissions_builder/transfer.py:144
+msgid "a single doctype here"
+msgstr "نوع مستند مفرد هنا"
 
 #: perm_builder/role_permissions_builder/doctype/role_permissions_builder/utils.py:142
 msgid "actions without Read"
 msgstr "إجراءات بدون القراءة"
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:134
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:162
 msgid "all-documents rules only"
 msgstr "قواعد كل المستندات فقط"
 
-#: perm_builder/public/js/perm_builder.bundle.js:177
+#: perm_builder/role_permissions_builder/transfer.py:236
+msgid "another site"
+msgstr "موقع آخر"
+
+#: perm_builder/role_permissions_builder/transfer.py:163
+msgid "app {0} isn't installed here"
+msgstr "التطبيق {0} غير مثبت هنا"
+
+#: perm_builder/public/js/perm_builder.bundle.js:179
 msgid "both"
 msgstr "كلاهما"
 
-#: perm_builder/public/js/perm_builder.bundle.js:115
-#: perm_builder/public/js/perm_builder.bundle.js:334
+#: perm_builder/public/js/perm_builder.bundle.js:116
+#: perm_builder/public/js/perm_builder.bundle.js:344
 msgid "changed"
 msgstr "تغيّرت"
 
-#: perm_builder/public/js/perm_builder.bundle.js:46
+#: perm_builder/public/js/perm_builder.bundle.js:778
+msgid "choose a downloaded file"
+msgstr "اختر ملفًا منزّلًا"
+
+#: perm_builder/public/js/perm_builder.bundle.js:47
 msgid "combine actions on shared rules"
 msgstr "دمج الإجراءات في القواعد المشتركة"
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:182
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:221
 msgid "custom"
 msgstr "مخصص"
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:136
+#: perm_builder/role_permissions_builder/transfer.py:165
+msgid "custom doctype on the source site"
+msgstr "نوع مستند مخصص في الموقع المصدر"
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:164
 msgid "custom rules only"
 msgstr "القواعد المخصصة فقط"
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:138
+#: perm_builder/role_permissions_builder/transfer.py:167
+msgid "doesn't exist on this site"
+msgstr "غير موجود في هذا الموقع"
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:170
 msgid "except {0}"
 msgstr "باستثناء {0}"
 
-#: perm_builder/public/js/perm_builder.bundle.js:170
+#: perm_builder/public/js/perm_builder.bundle.js:806
+msgid "from {0}"
+msgstr "من {0}"
+
+#: perm_builder/public/js/perm_builder.bundle.js:172
 msgid "gained"
 msgstr "مكتسَب"
 
-#: perm_builder/public/js/perm_builder.bundle.js:122
+#: perm_builder/public/js/perm_builder.bundle.js:123
 msgid "identical"
 msgstr "متطابقة"
 
-#: perm_builder/public/js/perm_builder.bundle.js:48
+#: perm_builder/role_permissions_builder/transfer.py:146
+msgid "import isn't allowed here"
+msgstr "الاستيراد غير مسموح هنا"
+
+#: perm_builder/public/js/perm_builder.bundle.js:49
 msgid "its rules win on shared rules"
 msgstr "قواعده هي المعتمدة في القواعد المشتركة"
 
-#: perm_builder/public/js/perm_builder.bundle.js:47
+#: perm_builder/public/js/perm_builder.bundle.js:48
 msgid "keep current rules, only fill in new ones"
 msgstr "الإبقاء على القواعد الحالية وإضافة الجديدة فقط"
 
-#: perm_builder/public/js/perm_builder.bundle.js:172
+#: perm_builder/public/js/perm_builder.bundle.js:174
 msgid "kept"
 msgstr "محفوظ"
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:132
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:160
 msgid "levels {0}"
 msgstr "المستويات {0}"
 
-#: perm_builder/public/js/perm_builder.bundle.js:171
+#: perm_builder/public/js/perm_builder.bundle.js:173
 msgid "lost"
 msgstr "مفقود"
 
-#: perm_builder/public/js/perm_builder.bundle.js:113
-#: perm_builder/public/js/perm_builder.bundle.js:332
+#: perm_builder/public/js/perm_builder.bundle.js:114
+#: perm_builder/public/js/perm_builder.bundle.js:342
 msgid "new rules"
 msgstr "قواعد جديدة"
 
-#: perm_builder/public/js/perm_builder.bundle.js:119
+#: perm_builder/role_permissions_builder/transfer.py:141
+msgid "not submittable here"
+msgstr "لا يقبل التسجيل هنا"
+
 #: perm_builder/public/js/perm_builder.bundle.js:120
+#: perm_builder/public/js/perm_builder.bundle.js:121
 msgid "only in {0}"
 msgstr "فقط في {0}"
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:137
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:169
 msgid "only {0}"
 msgstr "{0} فقط"
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:133
+#: perm_builder/public/js/perm_builder.bundle.js:777
+msgid "or"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:161
 msgid "own-documents rules only"
 msgstr "قواعد المستندات الخاصة فقط"
 
-#: perm_builder/public/js/perm_builder.bundle.js:114
-#: perm_builder/public/js/perm_builder.bundle.js:333
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:189
+msgid "pasted {0}"
+msgstr "الملصقة {0}"
+
+#: perm_builder/public/js/perm_builder.bundle.js:115
+#: perm_builder/public/js/perm_builder.bundle.js:343
 msgid "removed"
 msgstr "أُزيلت"
 
-#: perm_builder/public/js/perm_builder.bundle.js:121
+#: perm_builder/public/js/perm_builder.bundle.js:122
 msgid "shared, different actions"
 msgstr "مشتركة بإجراءات مختلفة"
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:135
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:166
+msgid "skipping doctypes missing here"
+msgstr "مع تخطي أنواع المستندات غير الموجودة هنا"
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:167
+msgid "skipping unsupported actions"
+msgstr "مع تخطي الإجراءات غير المدعومة"
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:163
 msgid "standard rules only"
 msgstr "القواعد الأساسية فقط"
 
-#: perm_builder/public/js/perm_builder.bundle.js:116
+#: perm_builder/public/js/perm_builder.bundle.js:117
 msgid "unchanged"
 msgstr "دون تغيير"
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/utils.py:361
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.py:17
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/utils.py:389
 msgid "{0} (level {1})"
 msgstr "{0} (المستوى {1})"
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/utils.py:361
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.py:16
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/utils.py:389
 msgid "{0} (level {1}, own documents only)"
 msgstr "{0} (المستوى {1}، مستنداته فقط)"
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:122
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.py:89
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.py:100
+msgid "{0} ({1})"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:150
 msgid "{0} active users have this role."
 msgstr "{0} من المستخدمين النشطين لديهم هذا الدور."
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/utils.py:365
+#: perm_builder/public/js/perm_builder.bundle.js:860
+msgid "{0} app(s) are on a different version here"
+msgstr "{0} من التطبيقات بإصدار مختلف هنا"
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/utils.py:393
 msgid "{0} doctype(s) still use their standard permissions. Their permissions will be copied to Custom DocPerm first, the same way Role Permission Manager does, so other roles keep theirs."
 msgstr "لا يزال {0} من أنواع المستندات يستخدم صلاحياته الأساسية. ستُنسخ صلاحياتها إلى Custom DocPerm أولًا، كما يفعل مدير ضوابط الصلاحيات، لتحتفظ الأدوار الأخرى بصلاحياتها."
 
-#: perm_builder/public/js/perm_builder.bundle.js:139
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.py:22
+msgid "{0} from {1} · {2}"
+msgstr "{0} من {1} · {2}"
+
+#: perm_builder/public/js/perm_builder.bundle.js:699
+msgid "{0} rules on {1} doctypes"
+msgstr "{0} قواعد على {1} من أنواع المستندات"
+
+#: perm_builder/public/js/perm_builder.bundle.js:811
+msgid "{0} rules on {1} doctypes · copied {2}"
+msgstr "{0} قواعد على {1} من أنواع المستندات · نُسخت {2}"
+
+#: perm_builder/public/js/perm_builder.bundle.js:140
 msgid "{0} things to check"
 msgstr "{0} أمور تحتاج إلى مراجعة"
 
-#: perm_builder/public/js/perm_builder.bundle.js:130
+#: perm_builder/public/js/perm_builder.bundle.js:131
 msgid "{0} users have this role"
 msgstr "{0} من المستخدمين لديهم هذا الدور"
 
@@ -907,11 +1261,29 @@ msgstr "{0} من المستخدمين لديهم هذا الدور"
 msgid "{0} without {1}"
 msgstr "{0} بدون {1}"
 
-#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/utils.py:363
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.py:23
+msgid "{0} · {1}"
+msgstr "{0} · {1}"
+
+#: perm_builder/public/js/perm_builder.bundle.js:851
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.py:114
+msgid "{0}: level {1}"
+msgstr "{0}: المستوى {1}"
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.py:60
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.py:99
+msgid "{0}: {1}"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:863
+msgid "{0}: {1} there, {2} here"
+msgstr "{0}: {1} هناك، و{2} هنا"
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/utils.py:391
 msgid "{0}: {1}."
 msgstr "{0}: {1}."
 
-#: perm_builder/public/js/perm_builder.bundle.js:302
+#: perm_builder/public/js/perm_builder.bundle.js:304
 msgid "…and {0} more changes"
 msgstr "…و{0} تغييرات أخرى"
 
