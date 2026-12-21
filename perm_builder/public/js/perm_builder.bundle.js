@@ -808,7 +808,7 @@ perm_builder.show_paste_dialog = function (frm) {
                     __("{0} rules on {1} doctypes · copied {2}", [
                         info.rule_count,
                         info.doctype_count,
-                        frappe.datetime.comment_when(info.exported_at),
+                        frappe.datetime.prettyDate(info.exported_at),
                     ])
                 )}</div></div>
             </div>
