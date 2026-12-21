@@ -1,0 +1,148 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-19 16:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "label",
+  "origin",
+  "role",
+  "reason",
+  "column_break_info",
+  "builder",
+  "rule_count",
+  "source_section",
+  "source_role",
+  "source_site",
+  "column_break_source",
+  "exported_at",
+  "source_info",
+  "section_break_perms",
+  "permissions"
+ ],
+ "fields": [
+  {
+   "fieldname": "label",
+   "fieldtype": "Data",
+   "label": "Label",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "origin",
+   "fieldtype": "Select",
+   "label": "Origin",
+   "options": "Taken Here\nImported",
+   "default": "Taken Here",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "role",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Role",
+   "options": "Role",
+   "read_only": 1,
+   "reqd": 0,
+   "description": "The role this snapshot was taken of, on this site."
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Taken",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_info",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "builder",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Builder",
+   "options": "Role Permissions Builder",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rule_count",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Rules",
+   "read_only": 1
+  },
+  {
+   "fieldname": "source_section",
+   "fieldtype": "Section Break",
+   "label": "Copied From",
+   "depends_on": "eval: doc.origin === 'Imported'"
+  },
+  {
+   "fieldname": "source_role",
+   "fieldtype": "Data",
+   "label": "Source Role",
+   "read_only": 1
+  },
+  {
+   "fieldname": "source_site",
+   "fieldtype": "Data",
+   "label": "Source Site",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_source",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "exported_at",
+   "fieldtype": "Datetime",
+   "label": "Copied At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "source_info",
+   "fieldtype": "JSON",
+   "label": "Source Apps and Doctypes",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_perms",
+   "fieldtype": "Section Break",
+   "label": "Permissions"
+  },
+  {
+   "fieldname": "permissions",
+   "fieldtype": "JSON",
+   "label": "Permissions",
+   "read_only": 1
+  }
+ ],
+ "in_create": 1,
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-21 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Role Permissions Builder",
+ "name": "Role Permissions Snapshot",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "delete": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "label",
+ "show_title_field_in_link": 1,
+ "search_fields": "role,source_role,source_site"
+}
