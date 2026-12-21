@@ -1,9 +1,11 @@
 [project]
 name = "perm_builder"
 authors = [
-    { name = "ahmed.salamony497@gmail.com", email = "ahmed.salamony497@gmail.com"}
+    { name = "Ahmad Salamouny", email = "ahmed.salamony497@gmail.com"}
 ]
-description = "A "
+description = "Build role permissions from other roles, step by step, with a live preview, snapshots and copying between sites."
+license = "MIT"
+license-files = ["license.txt"]
 requires-python = ">=3.14"
 readme = "README.md"
 dynamic = ["version"]
@@ -12,7 +14,7 @@ dependencies = [
 ]
 
 [build-system]
-requires = ["flit_core >=3.4,<4"]
+requires = ["flit_core >=3.11,<4"]
 build-backend = "flit_core.buildapi"
 
 # These dependencies are only installed when developer mode is enabled
