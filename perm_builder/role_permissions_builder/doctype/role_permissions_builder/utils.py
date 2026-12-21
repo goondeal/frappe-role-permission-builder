@@ -1,6 +1,8 @@
 import re
 
 import frappe
+from frappe import _
+from frappe.permissions import setup_custom_perms
 
 from perm_builder.role_permissions_builder import enums
 
@@ -28,17 +30,28 @@ PERM_FLAGS = (
 # excludes "role": permission maps get combined/diffed across rows that
 # intentionally belong to *different* roles - two different source roles
 # both granting (doctype X, permlevel 0, if_owner 0) must be recognized as
-# the same rule for Union/Intersection/Difference to mean anything, and the
-# target role's existing permissions must be recognized as "already there"
-# regardless of which source role originally produced the matching build
-# result. Including "role" here would make every one of those comparisons
-# fail whenever the roles differ, which is precisely the common case.
+# the same rule for the steps to mean anything, and the target role's
+# existing permissions must be recognized as "already there" regardless of
+# which source role originally produced the matching build result.
 ROLE_KEY_FIELDS = ("parent", "permlevel", "if_owner")
 
 # The fields fetched from DocPerm/Custom DocPerm: "role" and "name" plus the
-# matching key plus every permission-type flag. "role" is included for
-# completeness/debugging even though it's not part of the matching key.
+# matching key plus every permission-type flag.
 ROLE_PERMISSION_FIELDS = ("name", "role", *ROLE_KEY_FIELDS, *PERM_FLAGS)
+
+# Actions that make no sense once a rule can't read the document any more.
+# "select" (pick it in a Link field) is the only one that stands on its own.
+READ_DEPENDENT_FLAGS = tuple(f for f in PERM_FLAGS if f not in ("select", "read"))
+
+# Frappe's own dependencies between actions (see check_permission_dependency
+# in frappe/core/doctype/doctype/doctype.py): (action, what it needs).
+FLAG_DEPENDENCIES = (
+    ("submit", "write"),
+    ("cancel", "write"),
+    ("amend", "write"),
+    ("cancel", "submit"),
+    ("import", "create"),
+)
 
 
 # --- Parsing -----------------------------------------------------------
@@ -61,7 +74,7 @@ def get_perm_key(perm):
 def get_perm_flags(perm):
     """The permission-type flags (read/write/create/...) of `perm`, as a
     plain dict, defaulting missing ones to 0."""
-    return {flag: perm.get(flag, 0) for flag in PERM_FLAGS}
+    return {flag: perm.get(flag) or 0 for flag in PERM_FLAGS}
 
 
 def perm_key_to_dict(key, flags):
@@ -69,27 +82,80 @@ def perm_key_to_dict(key, flags):
     (doctype/permlevel/if_owner + flags) from a permission key and its
     flags. Deliberately does not set "role" - the key doesn't carry one, so
     the caller attaches whichever role the dict is meant for."""
-    perm_dict = dict(zip(ROLE_KEY_FIELDS, key))
+    perm_dict = dict(zip(ROLE_KEY_FIELDS, key, strict=True))
     for flag in PERM_FLAGS:
-        perm_dict[flag] = flags.get(flag, 0)
+        perm_dict[flag] = flags.get(flag) or 0
     return perm_dict
+
+
+def perm_map_to_list(perm_map):
+    """A permission map as a JSON-safe list of flat dicts, sorted by key."""
+    return [perm_key_to_dict(key, perm_map[key]) for key in sorted(perm_map)]
+
+
+def perm_list_to_map(perm_list):
+    """The inverse of perm_map_to_list."""
+    perm_map = {}
+    for perm in perm_list:
+        add_perm_to_map(perm_map, perm)
+    return perm_map
 
 
 # --- Permission-flag set algebra -----------------------------------------
 
 def union_perm_flags(perm1, perm2):
     """OR the flags of two permissions together: anything either side grants stays granted."""
-    return {f: perm1.get(f, 0) or perm2.get(f, 0) for f in PERM_FLAGS}
+    return {f: 1 if (perm1.get(f) or perm2.get(f)) else 0 for f in PERM_FLAGS}
 
 
 def intersect_perm_flags(perm1, perm2):
     """AND the flags of two permissions together: only what both sides grant survives."""
-    return {f: perm1.get(f, 0) and perm2.get(f, 0) for f in PERM_FLAGS}
+    return {f: 1 if (perm1.get(f) and perm2.get(f)) else 0 for f in PERM_FLAGS}
 
 
 def subtract_perm_flags(perm1, perm2):
     """Remove from `perm1` any flag that `perm2` grants."""
-    return {f: perm1.get(f, 0) and not perm2.get(f, 0) for f in PERM_FLAGS}
+    return {f: 1 if (perm1.get(f) and not perm2.get(f)) else 0 for f in PERM_FLAGS}
+
+
+def drop_orphaned_flags(before, after):
+    """After actions were taken away from a rule (`before` -> `after`), also
+    take away the actions that no longer make sense without them: everything
+    but "select" once "read" is gone, and Frappe's own dependencies (no
+    Submit/Cancel/Amend without Write, no Cancel without Submit, no Import
+    without Create)."""
+    flags = dict(after)
+    if before.get("read") and not flags.get("read"):
+        for flag in READ_DEPENDENT_FLAGS:
+            flags[flag] = 0
+    for flag, needs in FLAG_DEPENDENCIES:
+        if flags.get(flag) and not flags.get(needs):
+            flags[flag] = 0
+    return flags
+
+
+def find_flag_problems(flags):
+    """Human-readable problems with one rule's flags, for preview warnings:
+    actions granted without the action they depend on."""
+    problems = []
+    if not flags.get("read") and any(flags.get(f) for f in READ_DEPENDENT_FLAGS):
+        problems.append(_("actions without Read"))
+    for flag, needs in FLAG_DEPENDENCIES:
+        if flags.get(flag) and not flags.get(needs):
+            problems.append(_("{0} without {1}").format(_(flag.title()), _(needs.title())))
+    return problems
+
+
+def resolve_conflict(current, new, on_conflict):
+    """The flags for a rule both sides define, per enums.Conflict. An empty
+    `on_conflict` means the default, Combine Actions."""
+    if not on_conflict or on_conflict == enums.Conflict.COMBINE.value:
+        return union_perm_flags(current, new)
+    if on_conflict == enums.Conflict.KEEP_CURRENT.value:
+        return get_perm_flags(current)
+    if on_conflict == enums.Conflict.TAKE_NEW.value:
+        return get_perm_flags(new)
+    frappe.throw(f"Invalid conflict option: {on_conflict}")
 
 
 # --- Permission-map building/merging --------------------------------------
@@ -102,39 +168,44 @@ def add_perm_to_map(perm_map, perm):
     perm_map[key] = union_perm_flags(perm_map[key], flags) if key in perm_map else flags
 
 
-def merge_perm_maps(map1, map2, action_effect):
-    """Combine `map2` into `map1` according to `action_effect` (see
-    enums.ActionEffect):
-        - Union: add map2's permissions, OR-ing flags where a key already exists.
-        - Intersection: keep only keys granted by BOTH maps, AND-ing their flags.
-        - Difference: for keys present in map1, AND-NOT map2's flags out of them.
+def merge_perm_maps(current, new, action_effect, on_conflict=None):
+    """Combine the result built so far (`current`) with one step's role
+    (`new`) according to the step's action (see enums.ActionEffect):
+        - Add: every rule from both. Rules both define are resolved by
+          `on_conflict` (Combine Actions / Keep Current / Take New).
+        - Keep Only Common: only rules both define, with the actions both grant.
+        - Remove Actions: take away from `current` the actions `new` grants,
+          plus the actions that depend on them.
+        - Remove Doctypes: drop every rule on any doctype `new` covers.
     """
-    if action_effect == enums.ActionEffect.UNION.value:
-        result = dict(map1)
-        for key, flags in map2.items():
-            result[key] = union_perm_flags(result.get(key, {}), flags)
+    if action_effect == enums.ActionEffect.ADD.value:
+        result = dict(current)
+        for key, flags in new.items():
+            result[key] = (
+                resolve_conflict(current[key], flags, on_conflict) if key in current
+                else get_perm_flags(flags)
+            )
         return result
 
-    if action_effect == enums.ActionEffect.INTERSECTION.value:
-        # A key present in only one of the two maps has nothing to
-        # intersect with, so it can't survive - unlike Union/Difference,
-        # this can't be modeled as "start from map1 and adjust", since keys
-        # map2 doesn't mention at all must be dropped too.
+    if action_effect == enums.ActionEffect.KEEP_COMMON.value:
         return {
-            key: intersect_perm_flags(map1[key], map2[key])
-            for key in map1.keys() & map2.keys()
+            key: intersect_perm_flags(current[key], new[key])
+            for key in current.keys() & new.keys()
         }
 
-    if action_effect == enums.ActionEffect.DIFFERENCE.value:
-        # Only keys already in map1 can be affected; anything map2 grants
-        # for a key map1 doesn't have has nothing to subtract from.
-        result = dict(map1)
-        for key, flags in map2.items():
+    if action_effect == enums.ActionEffect.REMOVE_ACTIONS.value:
+        result = dict(current)
+        for key, flags in new.items():
             if key in result:
-                result[key] = subtract_perm_flags(result[key], flags)
+                result[key] = drop_orphaned_flags(
+                    result[key], subtract_perm_flags(result[key], flags))
         return result
 
-    frappe.throw(f"Invalid action effect: {action_effect}")
+    if action_effect == enums.ActionEffect.REMOVE_DOCTYPES.value:
+        doctypes = {key[0] for key in new}
+        return {key: flags for key, flags in current.items() if key[0] not in doctypes}
+
+    frappe.throw(f"Invalid action: {action_effect}")
 
 
 def shake_perm_tree(perm_map):
@@ -143,13 +214,12 @@ def shake_perm_tree(perm_map):
     return {key: flags for key, flags in perm_map.items() if any(flags.values())}
 
 
-# --- Reading permissions for a source role --------------------------------
+# --- Reading permissions -------------------------------------------------
 
 def build_source_role_filters(source_role_row):
     """Build the DocPerm/Custom DocPerm filters for a Source Role row, based
     on its Selected Levels / If Owner Status / Included & Excluded Doctype
-    fields. Which role to filter by is deliberately not included here - it's
-    passed separately to get_role_std_permissions/get_role_custom_permissions."""
+    fields. Which role to filter by is deliberately not included here."""
     filters = {}
     if source_role_row.selected_levels_tuple:
         filters["permlevel"] = ("in", source_role_row.selected_levels_tuple)
@@ -182,110 +252,216 @@ def get_role_custom_permissions(role, filters=None):
     )
 
 
-def get_role_permissions_map(source_role_row, filters):
-    """The permission map contributed by one Source Role row: standard
-    and/or custom permissions for its source role, filtered and merged
-    according to its Included Permissions Type."""
+def get_doctypes_with_custom_perms():
+    """Doctypes whose permissions have been customized. On these, Frappe
+    ignores every standard DocPerm row, for every role."""
+    return set(frappe.get_all("Custom DocPerm", pluck="parent", distinct=True))
+
+
+def get_effective_perms_map(role, filters=None):
+    """The permissions `role` actually has, the way Frappe resolves them
+    (frappe.permissions.get_all_perms): Custom DocPerm rows on customized
+    doctypes, standard DocPerm rows everywhere else."""
+    customized = get_doctypes_with_custom_perms()
     perms = {}
-    if source_role_row.perm_type in {"Standard", "Both"}:
-        for perm in get_role_std_permissions(source_role_row.source_role, filters):
-            perms[get_perm_key(perm)] = get_perm_flags(perm)
-    if source_role_row.perm_type in {"Custom", "Both"}:
-        for perm in get_role_custom_permissions(source_role_row.source_role, filters):
+    for perm in get_role_custom_permissions(role, filters):
+        add_perm_to_map(perms, perm)
+    for perm in get_role_std_permissions(role, filters):
+        if perm.parent not in customized:
             add_perm_to_map(perms, perm)
     return perms
 
 
-# --- Diffing against a role's existing permissions ------------------------
+def get_role_permissions_map(source_role_row, filters):
+    """The permission map contributed by one Source Role row: its role's
+    standard rows, custom rows, or (Both) the permissions it actually has."""
+    perm_type = source_role_row.perm_type or enums.PermType.BOTH.value
+    if perm_type == enums.PermType.BOTH.value:
+        return get_effective_perms_map(source_role_row.source_role, filters)
 
-def build_existing_perms_map(std_perms, custom_perms):
-    """Group a role's existing standard + custom permissions by permission
-    key, tagging each entry with its source ("std"/"custom") and document
-    name so callers know what can safely be updated/deleted."""
-    existing = {}
-    for perm in std_perms:
-        existing.setdefault(get_perm_key(perm), []).append({
-            "name": perm.name,
-            "perm_type": "std",
-            **get_perm_flags(perm),
+    rows = (
+        get_role_std_permissions(source_role_row.source_role, filters)
+        if perm_type == enums.PermType.STANDARD.value
+        else get_role_custom_permissions(source_role_row.source_role, filters)
+    )
+    perms = {}
+    for perm in rows:
+        add_perm_to_map(perms, perm)
+    return perms
+
+
+def count_role_users(role):
+    """How many enabled users have `role`."""
+    users = frappe.get_all(
+        "Has Role", filters={"role": role, "parenttype": "User"}, pluck="parent", distinct=True)
+    if not users:
+        return 0
+    return frappe.db.count("User", {"name": ("in", users), "enabled": 1})
+
+
+# --- Planning a change to a role --------------------------------------------
+
+def plan_role_perms(result, existing, on_conflict, leftover_action):
+    """What the target role's permissions will be after applying `result`:
+        - rules only in `result` are added;
+        - rules in both are resolved by `on_conflict`, where "current" is the
+          role as it is today and "new" is the built result;
+        - rules only in `existing` are kept or deleted per `leftover_action`.
+    """
+    final = {}
+    for key, flags in result.items():
+        final[key] = (
+            resolve_conflict(existing[key], flags, on_conflict) if key in existing
+            else get_perm_flags(flags)
+        )
+    if leftover_action != enums.LeftoverAction.DELETE.value:
+        for key, flags in existing.items():
+            final.setdefault(key, get_perm_flags(flags))
+    return shake_perm_tree(final)
+
+
+def diff_perm_maps(before, after):
+    """Every rule in `before` or `after`, with its status (added, removed,
+    changed, unchanged) and both sets of flags - JSON-safe."""
+    rows = []
+    for key in sorted(before.keys() | after.keys()):
+        old = get_perm_flags(before.get(key, {}))
+        new = get_perm_flags(after.get(key, {}))
+        if key not in before:
+            status = "added"
+        elif key not in after:
+            status = "removed"
+        elif old != new:
+            status = "changed"
+        else:
+            status = "unchanged"
+        rows.append({
+            **dict(zip(ROLE_KEY_FIELDS, key, strict=True)),
+            "status": status,
+            "before": old,
+            "after": new,
         })
-    for perm in custom_perms:
-        existing.setdefault(get_perm_key(perm), []).append({
-            "name": perm.name,
-            "perm_type": "custom",
-            **get_perm_flags(perm),
-        })
-    return existing
+    return rows
 
 
-def union_existing_entries(existing_list, result_flags):
-    """OR the flags of every existing entry (std + custom) for a permission
-    key together with the freshly built flags."""
-    merged = {}
-    for entry in existing_list:
-        merged = union_perm_flags(merged, entry)
-    return union_perm_flags(merged, result_flags)
+def summarize_diff(rows):
+    summary = {"added": 0, "removed": 0, "changed": 0, "unchanged": 0}
+    for row in rows:
+        summary[row["status"]] += 1
+    return summary
 
 
-# --- Custom DocPerm CRUD ---------------------------------------------------
+def find_plan_warnings(after, doctypes_to_customize):
+    warnings = []
+    if not after:
+        warnings.append(_("The role will have no permissions at all."))
+    for key in sorted(after):
+        for problem in find_flag_problems(after[key]):
+            where = (
+                _("{0} (level {1}, own documents only)") if key[2] else _("{0} (level {1})")
+            ).format(_(key[0]), key[1])
+            warnings.append(_("{0}: {1}.").format(where, problem))
+    if doctypes_to_customize:
+        warnings.append(_(
+            "{0} doctype(s) still use their standard permissions. Their permissions will be "
+            "copied to Custom DocPerm first, the same way Role Permission Manager does, so "
+            "other roles keep theirs."
+        ).format(len(doctypes_to_customize)))
+    return warnings
+
+
+# --- Writing a role's permissions ------------------------------------------
+
+def write_role_perms(role, before, after):
+    """Change `role`'s permissions from `before` to `after` (both maps of the
+    role's effective permissions), touching only the rules that differ.
+
+    Only Custom DocPerm rows are ever written. A doctype that still uses its
+    standard permissions is first customized with Frappe's own
+    setup_custom_perms, which copies every role's standard rows to Custom
+    DocPerm. Creating a Custom DocPerm without that would make Frappe ignore
+    every other role's standard permissions on that doctype.
+
+    Returns how many Custom DocPerm rows were created, updated and deleted.
+    """
+    summary = {"created": 0, "updated": 0, "deleted": 0}
+    changed_keys = [
+        key for key in before.keys() | after.keys()
+        if get_perm_flags(before.get(key, {})) != get_perm_flags(after.get(key, {}))
+    ]
+    doctypes = sorted({key[0] for key in changed_keys})
+    for doctype in doctypes:
+        setup_custom_perms(doctype)
+
+    for key in sorted(changed_keys):
+        rows = frappe.get_all(
+            "Custom DocPerm",
+            filters={"role": role, **dict(zip(ROLE_KEY_FIELDS, key, strict=True))},
+            pluck="name",
+            order_by="creation asc",
+        )
+        if key in after:
+            if rows:
+                update_custom_perm(rows[0], get_perm_flags(after[key]))
+                summary["updated"] += 1
+                rows = rows[1:]
+            else:
+                create_perm_for_role(role, key, after[key])
+                summary["created"] += 1
+        for name in rows:
+            delete_custom_perm(name)
+            summary["deleted"] += 1
+
+    for doctype in doctypes:
+        frappe.clear_cache(doctype=doctype)
+    return summary
+
+
+def get_doctypes_to_customize(before, after):
+    """Doctypes `write_role_perms` would have to customize first."""
+    changed = {
+        key[0] for key in before.keys() | after.keys()
+        if get_perm_flags(before.get(key, {})) != get_perm_flags(after.get(key, {}))
+    }
+    return sorted(changed - get_doctypes_with_custom_perms())
+
 
 def create_custom_perm(perm_dict):
     doc = frappe.new_doc("Custom DocPerm")
-    doc.update(perm_dict)
-    return doc.save()
+    doc.update({"parenttype": "DocType", "parentfield": "permissions", **perm_dict})
+    return doc.insert(ignore_permissions=True)
 
 
-def update_custom_perm(name, perm_dict):
+def update_custom_perm(name, flags):
     doc = frappe.get_doc("Custom DocPerm", name)
-    doc.update(perm_dict)
-    return doc.save()
+    doc.update(flags)
+    return doc.save(ignore_permissions=True)
 
 
 def delete_custom_perm(name):
-    frappe.delete_doc("Custom DocPerm", name)
-
-
-def delete_std_perm(name):
-    # Deletes a standard DocPerm row. Only ever called when the user has
-    # explicitly opted in via "Handle Standard Permissions" - the row comes
-    # back on the next migration since it's defined in the doctype's JSON.
-    frappe.delete_doc("DocPerm", name)
+    frappe.delete_doc("Custom DocPerm", name, ignore_permissions=True)
 
 
 def create_perm_for_role(target_role, key, flags):
     """Create a Custom DocPerm for `key`, attached to `target_role` (`key`
     never carries a role of its own - see ROLE_KEY_FIELDS) with the given flags."""
-    perm_dict = dict(zip(ROLE_KEY_FIELDS, key))
+    perm_dict = perm_key_to_dict(key, flags)
     perm_dict["role"] = target_role
-    perm_dict.update(flags)
     return create_custom_perm(perm_dict)
 
 
-def delete_perm_entries(existing_list, delete_std=False):
-    """Delete the Custom DocPerm rows in `existing_list`. Standard DocPerm
-    rows are only removed when `delete_std` is explicitly enabled, since
-    that permanently drops the doctype's built-in rule (it only comes back
-    after the next migration). Returns the number of rows actually deleted."""
-    deleted = 0
-    for entry in existing_list:
-        if entry["perm_type"] == "custom":
-            delete_custom_perm(entry["name"])
-            deleted += 1
-        elif delete_std:
-            delete_std_perm(entry["name"])
-            deleted += 1
-    return deleted
+# --- Snapshots -----------------------------------------------------------
 
-
-def update_or_create_custom_perm(target_role, key, existing_list, flags):
-    """Write `flags` to the existing Custom DocPerm for this key, if there
-    is one; otherwise create a new Custom DocPerm (standard rows are never
-    edited directly). Returns True if an existing row was updated, False if
-    a new one was created."""
-    custom_entry = next(
-        (entry for entry in existing_list if entry["perm_type"] == "custom"), None)
-    if custom_entry:
-        update_custom_perm(custom_entry["name"], flags)
-        return True
-    create_perm_for_role(target_role, key, flags)
-    return False
+def take_snapshot(role, reason, builder=None):
+    """Save `role`'s current effective permissions so they can be restored."""
+    perms = get_effective_perms_map(role)
+    doc = frappe.get_doc({
+        "doctype": "Role Permissions Snapshot",
+        "role": role,
+        "builder": builder,
+        "reason": reason,
+        "rule_count": len(perms),
+        "permissions": frappe.as_json(perm_map_to_list(perms)),
+    })
+    doc.insert(ignore_permissions=True)
+    return doc.name

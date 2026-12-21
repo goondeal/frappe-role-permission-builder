@@ -1,11 +1,10 @@
 # Copyright (c) 2026, Ahmad Salamouny and Contributors
 # See license.txt
-import json
-
 import frappe
 from frappe.core.doctype.doctype.test_doctype import new_doctype
 from frappe.tests import IntegrationTestCase
 
+from perm_builder import api
 from perm_builder.role_permissions_builder.doctype.role_permissions_builder import utils
 
 # On IntegrationTestCase, the doctype test records and all
@@ -34,6 +33,12 @@ class IntegrationTestRolePermissionsBuilder(IntegrationTestCase):
         self.doctype_b = new_doctype().insert(ignore_permissions=True).name
 
     def tearDown(self):
+        for role in self._created_roles:
+            for name in frappe.get_all("Role Permissions Snapshot", {"role": role}, pluck="name"):
+                frappe.delete_doc("Role Permissions Snapshot", name, ignore_permissions=True, force=True)
+        for doctype in (self.doctype_a, self.doctype_b):
+            for name in frappe.get_all("Custom DocPerm", {"parent": doctype}, pluck="name"):
+                frappe.delete_doc("Custom DocPerm", name, ignore_permissions=True, force=True)
         for name in self._created_builders:
             frappe.delete_doc("Role Permissions Builder", name, ignore_permissions=True, force=True)
         for doctype in (self.doctype_a, self.doctype_b):
@@ -86,7 +91,7 @@ class IntegrationTestRolePermissionsBuilder(IntegrationTestCase):
         doc.insert(ignore_permissions=True)
         return doc.name
 
-    def make_source_row(self, source_role, action_effect="Union", **fields):
+    def make_source_row(self, source_role, action_effect="Add", **fields):
         return {"source_role": source_role, "action_effect": action_effect, **fields}
 
     def make_builder(self, target_role, source_rows, **fields):
@@ -112,32 +117,34 @@ class IntegrationTestRolePermissionsBuilder(IntegrationTestCase):
             {"parent": doctype, "role": role, "permlevel": permlevel, "if_owner": if_owner},
         ))
 
-    # --- build_permissions: action effects across different source roles ---
+    def effective(self, role, doctype=None):
+        """`role`'s effective permissions, as Frappe resolves them."""
+        perms = utils.get_effective_perms_map(role)
+        return {k: v for k, v in perms.items() if doctype is None or k[0] == doctype}
 
-    def test_union_merges_the_same_doctype_granted_by_two_different_roles(self):
+    # --- build_permissions: steps --------------------------------------------
+
+    def test_add_merges_the_same_doctype_granted_by_two_different_roles(self):
         role_a, role_b = self.make_role(), self.make_role()
         self.add_std_perm(self.doctype_a, role_a, read=1)
         self.add_std_perm(self.doctype_a, role_b, write=1)
-        target = self.make_role()
 
-        builder = self.make_builder(target, [
+        builder = self.make_builder(self.make_role(), [
             self.make_source_row(role_a),
             self.make_source_row(role_b),
         ])
         result = builder.build_permissions()
 
         key = (self.doctype_a, 0, 0)
-        self.assertIn(key, result)
         self.assertEqual(result[key]["read"], 1)
         self.assertEqual(result[key]["write"], 1)
 
-    def test_union_across_different_doctypes_keeps_both(self):
+    def test_add_across_different_doctypes_keeps_both(self):
         role_a, role_b = self.make_role(), self.make_role()
         self.add_std_perm(self.doctype_a, role_a, read=1)
         self.add_std_perm(self.doctype_b, role_b, write=1)
-        target = self.make_role()
 
-        builder = self.make_builder(target, [
+        builder = self.make_builder(self.make_role(), [
             self.make_source_row(role_a),
             self.make_source_row(role_b),
         ])
@@ -146,70 +153,93 @@ class IntegrationTestRolePermissionsBuilder(IntegrationTestCase):
         self.assertIn((self.doctype_a, 0, 0), result)
         self.assertIn((self.doctype_b, 0, 0), result)
 
-    def test_intersection_across_different_roles_keeps_only_common_flags(self):
+    def test_add_take_new_lets_the_later_role_win(self):
+        role_a, role_b = self.make_role(), self.make_role()
+        self.add_std_perm(self.doctype_a, role_a, read=1, write=1)
+        self.add_std_perm(self.doctype_a, role_b, read=1)
+
+        builder = self.make_builder(self.make_role(), [
+            self.make_source_row(role_a),
+            self.make_source_row(role_b, on_conflict="Take New"),
+        ])
+        result = builder.build_permissions()
+
+        self.assertEqual(result[(self.doctype_a, 0, 0)]["write"], 0)
+
+    def test_first_step_is_always_the_starting_role(self):
+        # Regression: the result starts empty, so a first step of Keep Only
+        # Common or Remove Actions used to always produce nothing.
+        role_a = self.make_role()
+        self.add_std_perm(self.doctype_a, role_a, read=1)
+
+        for action in ("Keep Only Common", "Remove Actions", "Remove Doctypes"):
+            builder = frappe.get_doc({
+                "doctype": "Role Permissions Builder", "role": self.make_role(),
+                "source_roles": [self.make_source_row(role_a, action_effect=action)],
+            })
+            self.assertIn((self.doctype_a, 0, 0), builder.build_permissions(), action)
+
+    def test_keep_common_keeps_only_common_flags(self):
         role_a, role_b = self.make_role(), self.make_role()
         self.add_std_perm(self.doctype_a, role_a, read=1, write=1)
         self.add_std_perm(self.doctype_a, role_b, write=1)
-        target = self.make_role()
 
-        builder = self.make_builder(target, [
-            self.make_source_row(role_a, action_effect="Union"),
-            self.make_source_row(role_b, action_effect="Intersection"),
+        builder = self.make_builder(self.make_role(), [
+            self.make_source_row(role_a),
+            self.make_source_row(role_b, action_effect="Keep Only Common"),
         ])
         result = builder.build_permissions()
 
         key = (self.doctype_a, 0, 0)
         self.assertEqual(result[key]["write"], 1)
-        self.assertEqual(result[key]["read"], 0)  # only role_a granted read - dropped
+        self.assertEqual(result[key]["read"], 0)
 
-    def test_intersection_drops_a_doctype_only_granted_by_the_first_role(self):
+    def test_keep_common_drops_a_doctype_only_the_first_role_has(self):
         role_a, role_b = self.make_role(), self.make_role()
         self.add_std_perm(self.doctype_a, role_a, read=1)
         self.add_std_perm(self.doctype_b, role_b, write=1)
-        target = self.make_role()
 
-        builder = self.make_builder(target, [
-            self.make_source_row(role_a, action_effect="Union"),
-            self.make_source_row(role_b, action_effect="Intersection"),
+        builder = self.make_builder(self.make_role(), [
+            self.make_source_row(role_a),
+            self.make_source_row(role_b, action_effect="Keep Only Common"),
         ])
-        result = builder.build_permissions()
+        self.assertEqual(builder.build_permissions(), {})
 
-        self.assertNotIn((self.doctype_a, 0, 0), result)
-
-    def test_difference_across_different_roles_subtracts_common_flags(self):
+    def test_remove_actions_subtracts_and_cascades(self):
         role_a, role_b = self.make_role(), self.make_role()
-        self.add_std_perm(self.doctype_a, role_a, read=1, write=1)
+        self.add_std_perm(self.doctype_a, role_a, read=1, write=1, delete=1)
         self.add_std_perm(self.doctype_a, role_b, write=1)
-        target = self.make_role()
+        self.add_std_perm(self.doctype_b, role_a, read=1, write=1)
+        self.add_std_perm(self.doctype_b, role_b, read=1)
 
-        builder = self.make_builder(target, [
-            self.make_source_row(role_a, action_effect="Union"),
-            self.make_source_row(role_b, action_effect="Difference"),
+        builder = self.make_builder(self.make_role(), [
+            self.make_source_row(role_a),
+            self.make_source_row(role_b, action_effect="Remove Actions"),
         ])
         result = builder.build_permissions()
 
-        key = (self.doctype_a, 0, 0)
-        self.assertEqual(result[key]["read"], 1)
-        self.assertEqual(result[key]["write"], 0)
+        self.assertEqual(result[(self.doctype_a, 0, 0)]["read"], 1)
+        self.assertEqual(result[(self.doctype_a, 0, 0)]["write"], 0)
+        self.assertEqual(result[(self.doctype_a, 0, 0)]["delete"], 1)
+        # Removing Read leaves nothing that makes sense: the rule goes.
+        self.assertNotIn((self.doctype_b, 0, 0), result)
 
-    def test_result_entries_left_with_no_granted_flags_are_dropped_entirely(self):
+    def test_remove_doctypes_drops_the_whole_doctype(self):
         role_a, role_b = self.make_role(), self.make_role()
-        self.add_std_perm(self.doctype_a, role_a, read=1)
-        self.add_std_perm(self.doctype_a, role_b, read=1)
-        target = self.make_role()
+        self.add_std_perm(self.doctype_a, role_a, permlevel=0, read=1)
+        self.add_std_perm(self.doctype_a, role_a, permlevel=1, read=1)
+        self.add_std_perm(self.doctype_b, role_a, read=1)
+        self.add_std_perm(self.doctype_a, role_b, select=1)
 
-        builder = self.make_builder(target, [
-            self.make_source_row(role_a, action_effect="Union"),
-            self.make_source_row(role_b, action_effect="Difference"),
+        builder = self.make_builder(self.make_role(), [
+            self.make_source_row(role_a),
+            self.make_source_row(role_b, action_effect="Remove Doctypes"),
         ])
-        result = builder.build_permissions()
-
-        self.assertNotIn((self.doctype_a, 0, 0), result)
+        self.assertEqual(set(builder.build_permissions()), {(self.doctype_b, 0, 0)})
 
     def test_empty_source_roles_produces_an_empty_result(self):
-        target = self.make_role()
         builder = frappe.get_doc({
-            "doctype": "Role Permissions Builder", "role": target, "source_roles": [],
+            "doctype": "Role Permissions Builder", "role": self.make_role(), "source_roles": [],
         })
         self.assertEqual(builder.build_permissions(), {})
 
@@ -219,117 +249,103 @@ class IntegrationTestRolePermissionsBuilder(IntegrationTestCase):
         role_a = self.make_role()
         self.add_std_perm(self.doctype_a, role_a, permlevel=0, read=1)
         self.add_std_perm(self.doctype_a, role_a, permlevel=1, write=1)
-        target = self.make_role()
 
-        builder = self.make_builder(target, [self.make_source_row(role_a, selected_levels="1")])
+        builder = self.make_builder(
+            self.make_role(), [self.make_source_row(role_a, selected_levels="1")])
         result = builder.build_permissions()
 
         self.assertNotIn((self.doctype_a, 0, 0), result)
         self.assertEqual(result[(self.doctype_a, 1, 0)]["write"], 1)
 
-    def test_empty_selected_levels_means_no_level_filter(self):
-        role_a = self.make_role()
-        self.add_std_perm(self.doctype_a, role_a, permlevel=0, read=1)
-        self.add_std_perm(self.doctype_a, role_a, permlevel=1, write=1)
-        target = self.make_role()
-
-        builder = self.make_builder(target, [self.make_source_row(role_a, selected_levels="")])
-        result = builder.build_permissions()
-
-        self.assertIn((self.doctype_a, 0, 0), result)
-        self.assertIn((self.doctype_a, 1, 0), result)
-
     def test_if_owner_status_filters_to_owner_only_rows(self):
         role_a = self.make_role()
         self.add_std_perm(self.doctype_a, role_a, if_owner=0, read=1)
         self.add_std_perm(self.doctype_a, role_a, if_owner=1, write=1)
-        target = self.make_role()
 
         builder = self.make_builder(
-            target, [self.make_source_row(role_a, if_owner_status="If Owner")])
+            self.make_role(), [self.make_source_row(role_a, if_owner_status="If Owner")])
         result = builder.build_permissions()
 
         self.assertNotIn((self.doctype_a, 0, 0), result)
         self.assertEqual(result[(self.doctype_a, 0, 1)]["write"], 1)
 
-    def test_included_doctype_restricts_to_that_doctype_only(self):
+    def test_included_and_excluded_doctype(self):
         role_a = self.make_role()
         self.add_std_perm(self.doctype_a, role_a, read=1)
         self.add_std_perm(self.doctype_b, role_a, write=1)
-        target = self.make_role()
 
-        builder = self.make_builder(
-            target, [self.make_source_row(role_a, included_doctype=self.doctype_a)])
-        result = builder.build_permissions()
+        included = self.make_builder(
+            self.make_role(), [self.make_source_row(role_a, included_doctype=self.doctype_a)])
+        self.assertEqual(set(included.build_permissions()), {(self.doctype_a, 0, 0)})
 
-        self.assertIn((self.doctype_a, 0, 0), result)
-        self.assertNotIn((self.doctype_b, 0, 0), result)
-
-    def test_excluded_doctype_removes_just_that_doctype(self):
-        role_a = self.make_role()
-        self.add_std_perm(self.doctype_a, role_a, read=1)
-        self.add_std_perm(self.doctype_b, role_a, write=1)
-        target = self.make_role()
-
-        builder = self.make_builder(
-            target, [self.make_source_row(role_a, excluded_doctype=self.doctype_a)])
-        result = builder.build_permissions()
-
-        self.assertNotIn((self.doctype_a, 0, 0), result)
-        self.assertIn((self.doctype_b, 0, 0), result)
+        excluded = self.make_builder(
+            self.make_role(), [self.make_source_row(role_a, excluded_doctype=self.doctype_a)])
+        self.assertEqual(set(excluded.build_permissions()), {(self.doctype_b, 0, 0)})
 
     def test_perm_type_standard_custom_and_both(self):
         role_a = self.make_role()
         self.add_std_perm(self.doctype_a, role_a, read=1)
         self.add_custom_perm(self.doctype_a, role_a, write=1)
-        key = (self.doctype_a, 0, 0)
+        self.add_std_perm(self.doctype_b, role_a, read=1)
+        key_a, key_b = (self.doctype_a, 0, 0), (self.doctype_b, 0, 0)
 
         std_only = self.make_builder(
             self.make_role(), [self.make_source_row(role_a, perm_type="Standard")])
         result = std_only.build_permissions()
-        self.assertEqual(result[key]["read"], 1)
-        self.assertEqual(result[key]["write"], 0)
+        self.assertEqual(result[key_a]["read"], 1)
+        self.assertEqual(result[key_a]["write"], 0)
 
         custom_only = self.make_builder(
             self.make_role(), [self.make_source_row(role_a, perm_type="Custom")])
-        result = custom_only.build_permissions()
-        self.assertEqual(result[key]["read"], 0)
-        self.assertEqual(result[key]["write"], 1)
+        self.assertEqual(set(custom_only.build_permissions()), {key_a})
 
+        # Both = what the role can actually do: doctype_a is customized, so
+        # its standard rule is ignored (Frappe's own rule); doctype_b isn't.
         both = self.make_builder(
             self.make_role(), [self.make_source_row(role_a, perm_type="Both")])
         result = both.build_permissions()
-        self.assertEqual(result[key]["read"], 1)
-        self.assertEqual(result[key]["write"], 1)
-
-    # --- whitelisted methods must work on a freshly loaded document ---------
-    # (a real `frm.call` loads the doc fresh from the DB without ever
-    # running before_validate - see build_permissions/apply_builder_result)
+        self.assertEqual(result[key_a]["read"], 0)
+        self.assertEqual(result[key_a]["write"], 1)
+        self.assertEqual(result[key_b]["read"], 1)
 
     def test_build_permissions_works_on_a_freshly_loaded_document(self):
         role_a = self.make_role()
         self.add_std_perm(self.doctype_a, role_a, read=1)
-        target = self.make_role()
-        builder = self.make_builder(target, [self.make_source_row(role_a, selected_levels="0")])
+        builder = self.make_builder(
+            self.make_role(), [self.make_source_row(role_a, selected_levels="0")])
 
         fresh = frappe.get_doc("Role Permissions Builder", builder.name)
-        result = fresh.build_permissions()
+        self.assertIn((self.doctype_a, 0, 0), fresh.build_permissions())
 
-        self.assertIn((self.doctype_a, 0, 0), result)
+    # --- preview -------------------------------------------------------------
 
-    def test_apply_builder_result_works_on_a_freshly_loaded_document(self):
+    def test_preview_works_on_an_unsaved_document(self):
         role_a = self.make_role()
         self.add_std_perm(self.doctype_a, role_a, read=1)
         target = self.make_role()
-        builder = self.make_builder(target, [self.make_source_row(role_a)])
+        self.add_custom_perm(self.doctype_b, target, read=1)
 
-        fresh = frappe.get_doc("Role Permissions Builder", builder.name)
-        summary = fresh.apply_builder_result()
+        builder = frappe.get_doc({
+            "doctype": "Role Permissions Builder", "role": target,
+            "source_roles": [self.make_source_row(role_a)],
+            "builder_behavior": "Take New", "action_on_left_perms": "Delete",
+        })
+        preview = builder.get_preview()
 
-        self.assertEqual(summary["created"], 1)
-        self.assertTrue(self.custom_perm_name(self.doctype_a, target))
+        frappe.as_json(preview)  # must be JSON-safe
+        rows = {r["parent"]: r for r in preview["rows"]}
+        self.assertEqual(rows[self.doctype_a]["status"], "added")
+        self.assertEqual(rows[self.doctype_b]["status"], "removed")
+        self.assertEqual(preview["summary"]["added"], 1)
+        self.assertEqual(preview["users"], 0)
 
-    # --- apply_builder_result: new permissions ------------------------------
+    def test_preview_warns_when_the_role_would_be_left_with_nothing(self):
+        target = self.make_role()
+        self.add_custom_perm(self.doctype_a, target, read=1)
+        builder = self.make_builder(target, [self.make_source_row(self.make_role())])
+        self.assertTrue(any("no permissions" in w for w in builder.get_preview()["warnings"]))
+
+    # --- apply ------------------------------------------------------------------
 
     def test_apply_creates_new_permission_attached_to_the_target_role(self):
         role_a = self.make_role()
@@ -337,201 +353,130 @@ class IntegrationTestRolePermissionsBuilder(IntegrationTestCase):
         target = self.make_role()
         builder = self.make_builder(target, [self.make_source_row(role_a)])
 
-        summary = builder.apply_builder_result()
+        res = frappe.get_doc("Role Permissions Builder", builder.name).apply_builder_result()
 
-        self.assertEqual(summary, {"created": 1, "updated": 0, "deleted": 0})
+        self.assertEqual((res["created"], res["updated"], res["deleted"]), (1, 0, 0))
         self.assertTrue(self.custom_perm_name(self.doctype_a, target))
         # Regression: must never end up attached to the source role instead.
-        self.assertFalse(self.custom_perm_name(self.doctype_a, role_a))
+        self.assertEqual(self.effective(role_a)[(self.doctype_a, 0, 0)]["read"], 1)
+        self.assertTrue(frappe.db.exists("Role Permissions Snapshot", res["snapshot"]))
 
-    def test_apply_is_idempotent_under_skip_behavior(self):
+    def test_apply_is_idempotent(self):
         role_a = self.make_role()
         self.add_std_perm(self.doctype_a, role_a, read=1)
-        target = self.make_role()
-        builder = self.make_builder(
-            target, [self.make_source_row(role_a)], builder_behavior="Skip if Exist")
+        builder = self.make_builder(self.make_role(), [self.make_source_row(role_a)])
 
-        first = builder.apply_builder_result()
-        self.assertEqual(first["created"], 1)
-
+        builder.apply_builder_result()
         second = builder.apply_builder_result()
-        self.assertEqual(second, {"created": 0, "updated": 0, "deleted": 0})
-        self.assertEqual(
-            frappe.db.count("Custom DocPerm", {"parent": self.doctype_a, "role": target}), 1)
 
-    # --- apply_builder_result: builder_behavior for "common" permissions ----
+        self.assertEqual((second["created"], second["updated"], second["deleted"]), (0, 0, 0))
 
-    def _seed_conflicting_common_permission(self):
-        """A source role that will build to {write: 1} for doctype_a, and a
-        target role that already has a DIFFERENT custom permission
-        ({read: 1}) at that exact same key."""
+    def test_apply_never_takes_standard_permissions_away_from_other_roles(self):
+        # Regression: a Custom DocPerm on a doctype makes Frappe ignore every
+        # standard DocPerm of that doctype, for every role. Applying used to
+        # create one directly, silently stripping other roles' access.
+        bystander, role_a = self.make_role(), self.make_role()
+        self.add_std_perm(self.doctype_a, bystander, read=1, write=1)
+        self.add_std_perm(self.doctype_a, role_a, read=1)
+        builder = self.make_builder(self.make_role(), [self.make_source_row(role_a)])
+
+        builder.apply_builder_result()
+
+        flags = self.effective(bystander)[(self.doctype_a, 0, 0)]
+        self.assertEqual((flags["read"], flags["write"]), (1, 1))
+
+    def _seed_conflict(self):
+        """Source builds {write} on doctype_a; the target already has {read}
+        there, plus a rule on doctype_b that the build doesn't produce."""
         role_a = self.make_role()
-        self.add_std_perm(self.doctype_a, role_a, write=1)
+        # Custom, not standard: once doctype_a has any Custom DocPerm (the
+        # target's below), Frappe ignores its standard rows for every role.
+        self.add_custom_perm(self.doctype_a, role_a, write=1)
         target = self.make_role()
-        pre_existing_name = self.add_custom_perm(self.doctype_a, target, read=1)
-        return role_a, target, pre_existing_name
+        self.add_custom_perm(self.doctype_a, target, read=1)
+        self.add_custom_perm(self.doctype_b, target, read=1)
+        return role_a, target
 
-    def test_override_behavior_replaces_the_common_permission_exactly(self):
-        role_a, target, pre_existing_name = self._seed_conflicting_common_permission()
+    def _apply(self, conflict, leftover):
+        role_a, target = self._seed_conflict()
         builder = self.make_builder(
-            target, [self.make_source_row(role_a)], builder_behavior="Override if Exist")
+            target, [self.make_source_row(role_a)],
+            builder_behavior=conflict, action_on_left_perms=leftover)
+        builder.apply_builder_result()
+        return self.effective(target)
 
-        summary = builder.apply_builder_result()
+    def test_replace_completely(self):
+        after = self._apply("Take New", "Delete")
+        self.assertEqual(set(after), {(self.doctype_a, 0, 0)})
+        self.assertEqual(after[(self.doctype_a, 0, 0)]["read"], 0)
+        self.assertEqual(after[(self.doctype_a, 0, 0)]["write"], 1)
 
-        self.assertEqual(summary, {"created": 1, "updated": 0, "deleted": 1})
-        self.assertFalse(frappe.db.exists("Custom DocPerm", pre_existing_name))
-        name = self.custom_perm_name(self.doctype_a, target)
-        perm = frappe.get_doc("Custom DocPerm", name)
-        self.assertEqual(perm.read, 0)  # pre-existing flag discarded
-        self.assertEqual(perm.write, 1)  # matches the build result exactly
+    def test_update_built_rules_win(self):
+        after = self._apply("Take New", "Keep")
+        self.assertEqual(after[(self.doctype_a, 0, 0)]["read"], 0)
+        self.assertEqual(after[(self.doctype_a, 0, 0)]["write"], 1)
+        self.assertIn((self.doctype_b, 0, 0), after)
 
-    def test_skip_behavior_leaves_the_common_permission_untouched(self):
-        role_a, target, pre_existing_name = self._seed_conflicting_common_permission()
-        builder = self.make_builder(
-            target, [self.make_source_row(role_a)], builder_behavior="Skip if Exist")
+    def test_only_add_whats_missing(self):
+        after = self._apply("Keep Current", "Keep")
+        self.assertEqual(after[(self.doctype_a, 0, 0)]["read"], 1)
+        self.assertEqual(after[(self.doctype_a, 0, 0)]["write"], 0)
+        self.assertIn((self.doctype_b, 0, 0), after)
 
-        summary = builder.apply_builder_result()
+    def test_add_to_it(self):
+        after = self._apply("Combine Actions", "Keep")
+        self.assertEqual(after[(self.doctype_a, 0, 0)]["read"], 1)
+        self.assertEqual(after[(self.doctype_a, 0, 0)]["write"], 1)
+        self.assertIn((self.doctype_b, 0, 0), after)
 
-        self.assertEqual(summary, {"created": 0, "updated": 0, "deleted": 0})
-        perm = frappe.get_doc("Custom DocPerm", pre_existing_name)
-        self.assertEqual(perm.read, 1)
-        self.assertEqual(perm.write, 0)
-
-    def test_merge_behavior_unions_the_common_permission_in_place(self):
-        role_a, target, pre_existing_name = self._seed_conflicting_common_permission()
-        builder = self.make_builder(
-            target, [self.make_source_row(role_a)], builder_behavior="Merge with Exist")
-
-        summary = builder.apply_builder_result()
-
-        self.assertEqual(summary, {"created": 0, "updated": 1, "deleted": 0})
-        perm = frappe.get_doc("Custom DocPerm", pre_existing_name)
-        self.assertEqual(perm.read, 1)
-        self.assertEqual(perm.write, 1)
-
-    # --- apply_builder_result: leftover permissions -------------------------
-
-    def _seed_leftover_permission(self):
-        """A source role granting doctype_a, and an unrelated custom
-        permission on doctype_b that no source role will ever produce."""
+    def test_deleting_a_standard_rule_customizes_instead_of_deleting_docperm(self):
         role_a = self.make_role()
         self.add_std_perm(self.doctype_a, role_a, read=1)
-        target = self.make_role()
-        leftover_name = self.add_custom_perm(self.doctype_b, target, write=1)
-        return role_a, target, leftover_name
-
-    def test_override_behavior_deletes_leftover_custom_permission(self):
-        role_a, target, leftover_name = self._seed_leftover_permission()
-        builder = self.make_builder(
-            target, [self.make_source_row(role_a)], builder_behavior="Override if Exist")
-
-        builder.apply_builder_result()
-
-        self.assertFalse(frappe.db.exists("Custom DocPerm", leftover_name))
-
-    def test_skip_behavior_keeps_leftover_by_default(self):
-        role_a, target, leftover_name = self._seed_leftover_permission()
-        builder = self.make_builder(
-            target, [self.make_source_row(role_a)],
-            builder_behavior="Skip if Exist", action_on_left_perms="Keep",
-        )
-
-        builder.apply_builder_result()
-
-        self.assertTrue(frappe.db.exists("Custom DocPerm", leftover_name))
-
-    def test_skip_behavior_deletes_leftover_when_configured_to(self):
-        role_a, target, leftover_name = self._seed_leftover_permission()
-        builder = self.make_builder(
-            target, [self.make_source_row(role_a)],
-            builder_behavior="Skip if Exist", action_on_left_perms="Delete",
-        )
-
-        builder.apply_builder_result()
-
-        self.assertFalse(frappe.db.exists("Custom DocPerm", leftover_name))
-
-    def test_merge_behavior_always_keeps_leftover_regardless_of_action_on_left_perms(self):
-        role_a, target, leftover_name = self._seed_leftover_permission()
-        builder = self.make_builder(
-            target, [self.make_source_row(role_a)],
-            builder_behavior="Merge with Exist", action_on_left_perms="Delete",
-        )
-
-        builder.apply_builder_result()
-
-        self.assertTrue(frappe.db.exists("Custom DocPerm", leftover_name))
-
-    # --- apply_builder_result: handle_std_perms -----------------------------
-
-    def test_standard_permissions_are_never_touched_by_default(self):
-        role_a = self.make_role()
-        self.add_std_perm(self.doctype_a, role_a, read=1)
-        target = self.make_role()
-        # Leftover this time is a STANDARD permission, not a custom one.
+        target, bystander = self.make_role(), self.make_role()
         self.add_std_perm(self.doctype_b, target, write=1)
-
-        builder = self.make_builder(
-            target, [self.make_source_row(role_a)], builder_behavior="Override if Exist")
-        builder.apply_builder_result()
-
-        self.assertTrue(self.std_perm_exists(self.doctype_b, target))
-
-    def test_standard_permissions_are_deleted_when_handle_std_perms_is_enabled(self):
-        role_a = self.make_role()
-        self.add_std_perm(self.doctype_a, role_a, read=1)
-        target = self.make_role()
-        self.add_std_perm(self.doctype_b, target, write=1)
+        self.add_std_perm(self.doctype_b, bystander, read=1)
 
         builder = self.make_builder(
             target, [self.make_source_row(role_a)],
-            builder_behavior="Override if Exist", handle_std_perms=1,
-        )
+            builder_behavior="Take New", action_on_left_perms="Delete")
         builder.apply_builder_result()
 
-        self.assertFalse(self.std_perm_exists(self.doctype_b, target))
+        self.assertNotIn((self.doctype_b, 0, 0), self.effective(target))
+        self.assertTrue(self.std_perm_exists(self.doctype_b, target))  # DocPerm untouched
+        self.assertIn((self.doctype_b, 0, 0), self.effective(bystander))
 
-    # --- preview (before_save / builder_result) -----------------------------
+    # --- snapshots ----------------------------------------------------------------
 
-    def test_saving_populates_a_json_safe_builder_result_preview(self):
-        role_a = self.make_role()
-        self.add_std_perm(self.doctype_a, role_a, read=1)
-        target = self.make_role()
+    def test_restoring_the_snapshot_undoes_an_apply(self):
+        role_a, target = self._seed_conflict()
+        before = self.effective(target)
+        builder = self.make_builder(
+            target, [self.make_source_row(role_a)],
+            builder_behavior="Take New", action_on_left_perms="Delete")
+        res = builder.apply_builder_result()
+        self.assertNotEqual(self.effective(target), before)
 
-        builder = self.make_builder(target, [self.make_source_row(role_a)])
-        preview = json.loads(builder.builder_result)
+        snapshot = frappe.get_doc("Role Permissions Snapshot", res["snapshot"])
+        undo = snapshot.restore()
 
-        self.assertEqual(len(preview), 1)
-        self.assertEqual(preview[0]["role"], target)
-        self.assertEqual(preview[0]["parent"], self.doctype_a)
-        self.assertEqual(preview[0]["read"], 1)
-        self.assertNotIn("write", preview[0])  # zero-value flags are dropped
+        self.assertEqual(self.effective(target), before)
+        # Restoring takes its own snapshot, so it can be undone too.
+        self.assertTrue(frappe.db.exists("Role Permissions Snapshot", undo["snapshot"]))
+        self.assertEqual(builder.get_last_snapshot().name, undo["snapshot"])
 
-    # --- Show Result dialog (get_result_table) ------------------------------
+    # --- compare ---------------------------------------------------------------------
 
-    def test_get_result_table_is_json_safe_and_keeps_every_flag(self):
-        # build_permissions() itself returns a dict keyed by tuples, which
-        # can't cross the whitelist boundary - get_result_table must return
-        # a plain JSON-safe list instead (this is what the "Show Result"
-        # button in the client JS calls).
-        role_a = self.make_role()
-        self.add_std_perm(self.doctype_a, role_a, read=1)
-        target = self.make_role()
-        builder = self.make_builder(target, [self.make_source_row(role_a)])
+    def test_compare_roles(self):
+        role_a, role_b = self.make_role(), self.make_role()
+        self.add_std_perm(self.doctype_a, role_a, read=1, write=1)
+        self.add_std_perm(self.doctype_a, role_b, read=1)
+        self.add_std_perm(self.doctype_b, role_b, read=1)
 
-        table = builder.get_result_table()
-        json.dumps(table)  # must not raise
+        out = api.compare_roles(role_a, role_b)
+        rows = {r["parent"]: r for r in out["rows"]}
 
-        self.assertEqual(len(table), 1)
-        row = table[0]
-        self.assertEqual(row["parent"], self.doctype_a)
-        self.assertEqual(row["permlevel"], 0)
-        self.assertEqual(row["if_owner"], 0)
-        self.assertEqual(row["read"], 1)
-        self.assertEqual(row["write"], 0)  # unlike the JSON preview, zero flags are kept
-        self.assertNotIn("role", row)  # dialog is already scoped to the target role
-
-    def test_get_result_table_is_empty_when_nothing_would_be_granted(self):
-        target = self.make_role()
-        builder = self.make_builder(target, [self.make_source_row(self.make_role())])
-        self.assertEqual(builder.get_result_table(), [])
+        self.assertEqual(rows[self.doctype_a]["status"], "differs")
+        self.assertEqual(rows[self.doctype_a]["a"]["write"], 1)
+        self.assertEqual(rows[self.doctype_a]["b"]["write"], 0)
+        self.assertEqual(rows[self.doctype_b]["status"], "only_b")
+        self.assertEqual(out["summary"]["only_b"], 1)

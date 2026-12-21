@@ -106,47 +106,119 @@ class TestAddPermToMap(UnitTestCase):
 class TestMergePermMaps(UnitTestCase):
     KEY = ("DT", 0, 0)
 
-    def _map(self, **flags):
-        return {self.KEY: utils.get_perm_flags(perm(**flags))}
+    def _map(self, key=None, **flags):
+        return {key or self.KEY: utils.get_perm_flags(perm(**flags))}
 
-    def test_union_combines_permissions_pulled_from_different_source_roles(self):
-        # This is the core regression: two maps built from two DIFFERENT
-        # source roles must still combine for the same doctype/permlevel/owner.
-        result = utils.merge_perm_maps(self._map(read=1), self._map(write=1), "Union")
+    # --- Add -------------------------------------------------------------
+
+    def test_add_combines_permissions_pulled_from_different_source_roles(self):
+        # Core regression: two maps built from two DIFFERENT source roles
+        # must still combine for the same doctype/permlevel/owner.
+        result = utils.merge_perm_maps(self._map(read=1), self._map(write=1), "Add")
         self.assertEqual(result[self.KEY]["read"], 1)
         self.assertEqual(result[self.KEY]["write"], 1)
 
-    def test_union_adds_keys_only_present_in_the_second_map(self):
-        other_key = ("DT2", 0, 0)
-        map2 = {other_key: utils.get_perm_flags(perm(read=1))}
-        result = utils.merge_perm_maps({}, map2, "Union")
-        self.assertIn(other_key, result)
+    def test_add_keeps_rules_only_one_side_has(self):
+        result = utils.merge_perm_maps(
+            self._map(("DT1", 0, 0), read=1), self._map(("DT2", 0, 0), read=1), "Add")
+        self.assertEqual(set(result), {("DT1", 0, 0), ("DT2", 0, 0)})
 
-    def test_intersection_keeps_only_flags_common_to_both_maps(self):
-        result = utils.merge_perm_maps(self._map(read=1, write=1), self._map(write=1), "Intersection")
+    def test_add_keep_current_only_fills_in_missing_rules(self):
+        current = {**self._map(read=1), **self._map(("DT2", 0, 0), read=1)}
+        new = {**self._map(write=1), **self._map(("DT3", 0, 0), write=1)}
+        result = utils.merge_perm_maps(current, new, "Add", "Keep Current")
+        self.assertEqual(result[self.KEY]["read"], 1)
+        self.assertEqual(result[self.KEY]["write"], 0)  # current rule wins
+        self.assertIn(("DT2", 0, 0), result)
+        self.assertEqual(result[("DT3", 0, 0)]["write"], 1)  # missing rule filled in
+
+    def test_add_take_new_lets_the_added_role_win_on_shared_rules(self):
+        current = {**self._map(read=1), **self._map(("DT2", 0, 0), read=1)}
+        result = utils.merge_perm_maps(current, self._map(write=1), "Add", "Take New")
+        self.assertEqual(result[self.KEY]["read"], 0)
+        self.assertEqual(result[self.KEY]["write"], 1)
+        self.assertIn(("DT2", 0, 0), result)  # current-only rules stay
+
+    def test_add_with_no_conflict_option_combines(self):
+        result = utils.merge_perm_maps(self._map(read=1), self._map(write=1), "Add", None)
+        self.assertEqual(result[self.KEY]["read"], 1)
+        self.assertEqual(result[self.KEY]["write"], 1)
+
+    # --- Keep Only Common -------------------------------------------------
+
+    def test_keep_common_keeps_only_flags_common_to_both_maps(self):
+        result = utils.merge_perm_maps(
+            self._map(read=1, write=1), self._map(write=1), "Keep Only Common")
         self.assertEqual(result[self.KEY]["read"], 0)
         self.assertEqual(result[self.KEY]["write"], 1)
 
-    def test_intersection_drops_keys_missing_from_the_second_map(self):
-        only_in_first = ("DT2", 0, 0)
-        map1 = {only_in_first: utils.get_perm_flags(perm(read=1))}
-        result = utils.merge_perm_maps(map1, {}, "Intersection")
-        self.assertNotIn(only_in_first, result)
+    def test_keep_common_drops_keys_missing_from_either_map(self):
+        result = utils.merge_perm_maps(
+            self._map(("DT1", 0, 0), read=1), self._map(("DT2", 0, 0), read=1), "Keep Only Common")
+        self.assertEqual(result, {})
 
-    def test_difference_subtracts_flags_for_keys_present_in_both_maps(self):
-        result = utils.merge_perm_maps(self._map(read=1, write=1), self._map(write=1), "Difference")
+    # --- Remove Actions -----------------------------------------------------
+
+    def test_remove_actions_subtracts_flags_for_shared_keys(self):
+        result = utils.merge_perm_maps(
+            self._map(read=1, write=1), self._map(write=1), "Remove Actions")
         self.assertEqual(result[self.KEY]["read"], 1)
         self.assertEqual(result[self.KEY]["write"], 0)
 
-    def test_difference_leaves_keys_missing_from_the_second_map_untouched(self):
-        only_in_first = ("DT2", 0, 0)
-        map1 = {only_in_first: utils.get_perm_flags(perm(read=1))}
-        result = utils.merge_perm_maps(map1, {}, "Difference")
-        self.assertEqual(result[only_in_first]["read"], 1)
+    def test_remove_actions_leaves_keys_missing_from_the_second_map_untouched(self):
+        result = utils.merge_perm_maps(self._map(read=1), {}, "Remove Actions")
+        self.assertEqual(result[self.KEY]["read"], 1)
+
+    def test_remove_actions_also_removes_actions_that_depend_on_them(self):
+        result = utils.merge_perm_maps(
+            self._map(read=1, write=1, submit=1, cancel=1, amend=1),
+            self._map(write=1),
+            "Remove Actions",
+        )
+        flags = result[self.KEY]
+        self.assertEqual(flags["read"], 1)
+        self.assertEqual((flags["submit"], flags["cancel"], flags["amend"]), (0, 0, 0))
+
+    def test_removing_read_removes_everything_but_select(self):
+        result = utils.merge_perm_maps(
+            self._map(select=1, read=1, write=1, report=1, print=1),
+            self._map(read=1),
+            "Remove Actions",
+        )
+        flags = result[self.KEY]
+        self.assertEqual(flags["select"], 1)
+        self.assertFalse(any(flags[f] for f in utils.PERM_FLAGS if f != "select"))
+
+    # --- Remove Doctypes ------------------------------------------------------
+
+    def test_remove_doctypes_drops_every_rule_on_a_covered_doctype(self):
+        current = {
+            ("DT", 0, 0): utils.get_perm_flags(perm(read=1)),
+            ("DT", 1, 0): utils.get_perm_flags(perm(write=1)),
+            ("DT", 0, 1): utils.get_perm_flags(perm(delete=1)),
+            ("Other", 0, 0): utils.get_perm_flags(perm(read=1)),
+        }
+        # B only has a level-0 rule on DT: still removes every DT rule.
+        result = utils.merge_perm_maps(current, self._map(select=1), "Remove Doctypes")
+        self.assertEqual(set(result), {("Other", 0, 0)})
 
     def test_invalid_action_effect_raises(self):
         self.assertRaises(
             Exception, utils.merge_perm_maps, {}, self._map(read=1), "Not A Real Effect")
+
+
+class TestFlagProblems(UnitTestCase):
+    def test_valid_rule_has_no_problems(self):
+        self.assertEqual(utils.find_flag_problems({"read": 1, "write": 1, "submit": 1}), [])
+
+    def test_reports_dependencies_frappe_would_reject(self):
+        problems = utils.find_flag_problems({"read": 1, "cancel": 1, "import": 1})
+        self.assertIn("Cancel without Submit", problems)
+        self.assertIn("Cancel without Write", problems)
+        self.assertIn("Import without Create", problems)
+
+    def test_reports_actions_without_read(self):
+        self.assertIn("actions without Read", utils.find_flag_problems({"write": 1}))
 
 
 class TestShakePermTree(UnitTestCase):
@@ -157,6 +229,17 @@ class TestShakePermTree(UnitTestCase):
     def test_keeps_entries_with_any_flag_granted(self):
         perm_map = {("DT", 0, 0): utils.get_perm_flags(perm(read=1))}
         self.assertIn(("DT", 0, 0), utils.shake_perm_tree(perm_map))
+
+
+class TestPermListRoundTrip(UnitTestCase):
+    def test_map_to_list_and_back(self):
+        perm_map = {
+            ("B", 0, 0): utils.get_perm_flags(perm(read=1)),
+            ("A", 1, 1): utils.get_perm_flags(perm(write=1)),
+        }
+        as_list = utils.perm_map_to_list(perm_map)
+        self.assertEqual([p["parent"] for p in as_list], ["A", "B"])  # sorted
+        self.assertEqual(utils.perm_list_to_map(as_list), perm_map)
 
 
 class TestBuildSourceRoleFilters(UnitTestCase):
@@ -203,54 +286,69 @@ class TestBuildSourceRoleFilters(UnitTestCase):
         self.assertEqual(filters["parent"], "DT1")
 
 
-class TestBuildExistingPermsMap(UnitTestCase):
-    def test_groups_and_tags_std_and_custom_entries_by_key(self):
-        std = [perm(name="STD-1", parent="DT", permlevel=0, if_owner=0, read=1)]
-        custom = [perm(name="CUST-1", parent="DT", permlevel=0, if_owner=0, write=1)]
-        existing = utils.build_existing_perms_map(std, custom)
-
-        entries = existing[("DT", 0, 0)]
-        self.assertEqual(len(entries), 2)
-        self.assertEqual({e["perm_type"] for e in entries}, {"std", "custom"})
-
-    def test_different_keys_are_kept_separate(self):
-        std = [perm(name="STD-1", parent="DT1", permlevel=0, if_owner=0, read=1)]
-        existing = utils.build_existing_perms_map(std, [])
-        self.assertIn(("DT1", 0, 0), existing)
-        self.assertNotIn(("DT2", 0, 0), existing)
-
-
-class TestUnionExistingEntries(UnitTestCase):
-    def test_unions_every_existing_entry_with_the_result_flags(self):
-        existing_list = [{"perm_type": "custom", "name": "X", "read": 1}]
-        merged = utils.union_existing_entries(existing_list, {"write": 1})
-        self.assertEqual(merged["read"], 1)
-        self.assertEqual(merged["write"], 1)
-
-
-class TestApplyPathHelpers(UnitTestCase):
-    """These monkeypatch the Custom/Standard DocPerm CRUD functions so the
-    apply-path orchestration primitives can be tested without a database."""
-
+class TestPlanRolePerms(UnitTestCase):
     def setUp(self):
-        self._originals = {
-            "create_custom_perm": utils.create_custom_perm,
-            "update_custom_perm": utils.update_custom_perm,
-            "delete_custom_perm": utils.delete_custom_perm,
-            "delete_std_perm": utils.delete_std_perm,
-        }
+        f = lambda **k: utils.get_perm_flags(perm(**k))  # noqa: E731
+        self.existing = {("Shared", 0, 0): f(read=1), ("Old", 0, 0): f(read=1)}
+        self.result = {("Shared", 0, 0): f(write=1), ("New", 0, 0): f(read=1)}
+
+    def plan(self, conflict, leftover):
+        return utils.plan_role_perms(self.result, self.existing, conflict, leftover)
+
+    def test_replace_completely_gives_exactly_the_result(self):
+        self.assertEqual(self.plan("Take New", "Delete"), self.result)
+
+    def test_update_lets_built_rules_win_and_keeps_the_rest(self):
+        after = self.plan("Take New", "Keep")
+        self.assertEqual(after[("Shared", 0, 0)]["read"], 0)
+        self.assertEqual(after[("Shared", 0, 0)]["write"], 1)
+        self.assertIn(("Old", 0, 0), after)
+        self.assertIn(("New", 0, 0), after)
+
+    def test_only_add_whats_missing_leaves_existing_rules_alone(self):
+        after = self.plan("Keep Current", "Keep")
+        self.assertEqual(after[("Shared", 0, 0)]["read"], 1)
+        self.assertEqual(after[("Shared", 0, 0)]["write"], 0)
+        self.assertIn(("Old", 0, 0), after)
+        self.assertIn(("New", 0, 0), after)
+
+    def test_add_to_it_combines_and_never_removes(self):
+        after = self.plan("Combine Actions", "Keep")
+        self.assertEqual(after[("Shared", 0, 0)]["read"], 1)
+        self.assertEqual(after[("Shared", 0, 0)]["write"], 1)
+        self.assertIn(("Old", 0, 0), after)
+
+    def test_combine_and_delete_keeps_only_built_rules(self):
+        after = self.plan("Combine Actions", "Delete")
+        self.assertNotIn(("Old", 0, 0), after)
+        self.assertEqual(after[("Shared", 0, 0)]["read"], 1)
+
+
+class TestDiffPermMaps(UnitTestCase):
+    def test_statuses(self):
+        f = lambda **k: utils.get_perm_flags(perm(**k))  # noqa: E731
+        before = {("Same", 0, 0): f(read=1), ("Gone", 0, 0): f(read=1), ("Edit", 0, 0): f(read=1)}
+        after = {("Same", 0, 0): f(read=1), ("New", 0, 0): f(read=1), ("Edit", 0, 0): f(write=1)}
+        rows = {r["parent"]: r for r in utils.diff_perm_maps(before, after)}
+        self.assertEqual(rows["Same"]["status"], "unchanged")
+        self.assertEqual(rows["Gone"]["status"], "removed")
+        self.assertEqual(rows["New"]["status"], "added")
+        self.assertEqual(rows["Edit"]["status"], "changed")
+        self.assertEqual(rows["Edit"]["before"]["read"], 1)
+        self.assertEqual(rows["Edit"]["after"]["write"], 1)
+        self.assertEqual(
+            utils.summarize_diff(rows.values()),
+            {"added": 1, "removed": 1, "changed": 1, "unchanged": 1})
+
+
+class TestCreatePermForRole(UnitTestCase):
+    def setUp(self):
+        self._original = utils.create_custom_perm
         self.created = []
-        self.updated = []
-        self.deleted_custom = []
-        self.deleted_std = []
         utils.create_custom_perm = lambda perm_dict: self.created.append(perm_dict)
-        utils.update_custom_perm = lambda name, flags: self.updated.append((name, flags))
-        utils.delete_custom_perm = lambda name: self.deleted_custom.append(name)
-        utils.delete_std_perm = lambda name: self.deleted_std.append(name)
 
     def tearDown(self):
-        for name, fn in self._originals.items():
-            setattr(utils, name, fn)
+        utils.create_custom_perm = self._original
 
     def test_create_perm_for_role_always_attaches_the_target_role(self):
         # Regression: creating a permission from a build-result key must
@@ -260,35 +358,3 @@ class TestApplyPathHelpers(UnitTestCase):
         self.assertEqual(self.created[0]["role"], "TargetRole")
         self.assertEqual(self.created[0]["parent"], "DT")
         self.assertEqual(self.created[0]["read"], 1)
-
-    def test_delete_perm_entries_only_deletes_custom_rows_by_default(self):
-        entries = [
-            {"perm_type": "custom", "name": "C-1"},
-            {"perm_type": "std", "name": "S-1"},
-        ]
-        count = utils.delete_perm_entries(entries)
-        self.assertEqual(count, 1)
-        self.assertEqual(self.deleted_custom, ["C-1"])
-        self.assertEqual(self.deleted_std, [])
-
-    def test_delete_perm_entries_also_deletes_std_rows_when_enabled(self):
-        entries = [{"perm_type": "std", "name": "S-1"}]
-        count = utils.delete_perm_entries(entries, delete_std=True)
-        self.assertEqual(count, 1)
-        self.assertEqual(self.deleted_std, ["S-1"])
-
-    def test_update_or_create_updates_the_existing_custom_entry(self):
-        entries = [{"perm_type": "custom", "name": "C-1", "read": 1}]
-        updated = utils.update_or_create_custom_perm(
-            "TargetRole", ("DT", 0, 0), entries, {"read": 1, "write": 1})
-        self.assertTrue(updated)
-        self.assertEqual(self.updated, [("C-1", {"read": 1, "write": 1})])
-        self.assertEqual(self.created, [])
-
-    def test_update_or_create_creates_a_new_perm_when_no_custom_entry_exists(self):
-        entries = [{"perm_type": "std", "name": "S-1", "read": 1}]
-        updated = utils.update_or_create_custom_perm(
-            "TargetRole", ("DT", 0, 0), entries, {"read": 1})
-        self.assertFalse(updated)
-        self.assertEqual(len(self.created), 1)
-        self.assertEqual(self.created[0]["role"], "TargetRole")

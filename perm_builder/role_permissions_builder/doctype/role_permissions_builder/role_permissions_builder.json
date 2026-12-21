@@ -2,24 +2,28 @@
  "actions": [],
  "allow_rename": 1,
  "autoname": "field:role",
- "creation": "2026-03-11 21:23:16.557765",
+ "creation": "2026-12-19 18:48:52.795707",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "role",
-  "options_section",
-  "builder_behavior",
+  "column_break_role",
+  "role_users_html",
+  "steps_section",
+  "recipe_html",
+  "source_roles",
+  "apply_section",
+  "apply_presets_html",
+  "column_break_apply",
   "action_on_left_perms",
-  "handle_std_perms",
+  "builder_behavior",
+  "preview_section",
+  "preview_html",
   "source_roles_options_section",
   "selected_levels",
   "column_break_cmsg",
   "if_owner_status",
-  "included_permissions_type",
-  "section_break_gmvg",
-  "source_roles",
-  "result_tab",
-  "builder_result"
+  "included_permissions_type"
  ],
  "fields": [
   {
@@ -33,25 +37,85 @@
    "unique": 1
   },
   {
-   "fieldname": "section_break_gmvg",
-   "fieldtype": "Section Break"
+   "fieldname": "column_break_role",
+   "fieldtype": "Column Break"
   },
   {
+   "fieldname": "role_users_html",
+   "fieldtype": "HTML",
+   "label": "Role Users"
+  },
+  {
+   "fieldname": "steps_section",
+   "fieldtype": "Section Break",
+   "label": "Recipe"
+  },
+  {
+   "fieldname": "recipe_html",
+   "fieldtype": "HTML",
+   "label": "Recipe"
+  },
+  {
+   "description": "The first step is always the starting role. Each later step combines the result so far with its role.",
    "fieldname": "source_roles",
    "fieldtype": "Table",
-   "label": "Source Roles",
+   "label": "Steps",
    "options": "Source Role",
    "reqd": 1
   },
   {
-   "fieldname": "options_section",
+   "fieldname": "apply_section",
    "fieldtype": "Section Break",
-   "label": "Options"
+   "label": "Apply to the Target Role"
+  },
+  {
+   "fieldname": "apply_presets_html",
+   "fieldtype": "HTML",
+   "label": "Presets"
+  },
+  {
+   "default": "Take New",
+   "description": "Take New: the built rule replaces it. Keep Current: leave it as it is. Combine Actions: keep the actions of both.",
+   "fieldname": "builder_behavior",
+   "fieldtype": "Select",
+   "label": "When the Role Already Has the Rule",
+   "options": "Take New\nKeep Current\nCombine Actions"
+  },
+  {
+   "fieldname": "column_break_apply",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Delete",
+   "fieldname": "action_on_left_perms",
+   "fieldtype": "Select",
+   "label": "Rules the Build Doesn't Produce",
+   "options": "Keep\nDelete"
+  },
+  {
+   "fieldname": "preview_section",
+   "fieldtype": "Section Break",
+   "label": "Preview"
+  },
+  {
+   "fieldname": "preview_html",
+   "fieldtype": "HTML",
+   "label": "Preview"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "source_roles_options_section",
+   "fieldtype": "Section Break",
+   "label": "Defaults for New Steps"
   },
   {
    "fieldname": "selected_levels",
    "fieldtype": "Data",
    "label": "Selected Levels"
+  },
+  {
+   "fieldname": "column_break_cmsg",
+   "fieldtype": "Column Break"
   },
   {
    "default": "Both",
@@ -62,59 +126,17 @@
   },
   {
    "default": "Both",
+   "description": "Both: the permissions the role actually has.",
    "fieldname": "included_permissions_type",
    "fieldtype": "Select",
    "label": "Included Permissions Type",
    "options": "Standard\nCustom\nBoth"
-  },
-  {
-   "default": "Override if Exist",
-   "fieldname": "builder_behavior",
-   "fieldtype": "Select",
-   "label": "Builder Behavior",
-   "options": "Override if Exist\nSkip if Exist\nMerge with Exist"
-  },
-  {
-   "fieldname": "source_roles_options_section",
-   "fieldtype": "Section Break",
-   "label": "Source Roles Options"
-  },
-  {
-   "fieldname": "result_tab",
-   "fieldtype": "Tab Break",
-   "label": "Result"
-  },
-  {
-   "fieldname": "builder_result",
-   "fieldtype": "Text",
-   "label": "Builder Result",
-   "read_only": 1
-  },
-  {
-   "fieldname": "column_break_cmsg",
-   "fieldtype": "Column Break"
-  },
-  {
-   "default": "0",
-   "depends_on": "eval: !(doc.builder_behavior === \"Skip if Exist\" && doc.action_on_left_perms === \"Keep\")",
-   "description": "If enabled, the result will be applied also on the standard permissions which may delete Doctype Permissions.\nDo NOT enable unless you know what you are doing.\nNote that the removed Doctype permissions can be return back after migrations",
-   "fieldname": "handle_std_perms",
-   "fieldtype": "Check",
-   "label": "Handle Standard Permissions"
-  },
-  {
-   "default": "Keep",
-   "depends_on": "eval: doc.builder_behavior === \"Skip if Exist\"",
-   "fieldname": "action_on_left_perms",
-   "fieldtype": "Select",
-   "label": "Action on the Left Permissions",
-   "options": "Keep\nDelete"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-08-16 20:09:01.898563",
+ "modified": "2026-12-19 19:19:40.313454",
  "modified_by": "Administrator",
  "module": "Role Permissions Builder",
  "name": "Role Permissions Builder",

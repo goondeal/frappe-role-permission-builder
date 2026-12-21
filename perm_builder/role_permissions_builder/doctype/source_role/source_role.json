@@ -7,46 +7,47 @@
  "engine": "InnoDB",
  "field_order": [
   "source_role",
-  "selected_levels",
+  "action_effect",
+  "on_conflict",
   "column_break_icsx",
+  "section_break_zkyp",
+  "selected_levels",
   "if_owner_status",
   "perm_type",
-  "section_break_zkyp",
+  "column_break_refine",
   "included_doctype",
-  "excluded_doctype",
-  "action_effect"
+  "excluded_doctype"
  ],
  "fields": [
   {
    "fieldname": "source_role",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Source Role",
+   "label": "Role",
    "options": "Role",
-   "reqd": 1
+   "reqd": 1,
+   "columns": 3
   },
   {
-   "description": "Leave empty to consider all levels, or select one or more space-separated integers of permlevel values.",
-   "fieldname": "selected_levels",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "label": "Selected Levels"
-  },
-  {
-   "default": "Both",
-   "fieldname": "if_owner_status",
+   "default": "Add",
+   "fieldname": "action_effect",
    "fieldtype": "Select",
+   "label": "Step Action",
+   "options": "Add\nKeep Only Common\nRemove Actions\nRemove Doctypes",
    "in_list_view": 1,
-   "label": "If Owner Status",
-   "options": "If Owner\nIf Not Owner\nBoth"
+   "columns": 3,
+   "description": "Ignored on the first step, which is always the starting role."
   },
   {
-   "default": "Both",
-   "fieldname": "perm_type",
+   "fieldname": "on_conflict",
    "fieldtype": "Select",
+   "label": "When Both Have the Rule",
+   "options": "Combine Actions\nKeep Current\nTake New",
+   "default": "Combine Actions",
    "in_list_view": 1,
-   "label": "Included Permissions Type",
-   "options": "Standard\nCustom\nBoth"
+   "columns": 2,
+   "depends_on": "eval: doc.action_effect === 'Add' && doc.idx > 1",
+   "description": "Combine Actions: keep the actions of both. Keep Current: keep the rule as built so far. Take New: use this role's rule."
   },
   {
    "fieldname": "column_break_icsx",
@@ -54,35 +55,59 @@
   },
   {
    "fieldname": "section_break_zkyp",
-   "fieldtype": "Section Break"
+   "fieldtype": "Section Break",
+   "label": "Refine",
+   "collapsible": 1
+  },
+  {
+   "description": "Leave empty to consider all levels, or select one or more space-separated integers of permlevel values.",
+   "fieldname": "selected_levels",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Selected Levels",
+   "columns": 1
+  },
+  {
+   "default": "Both",
+   "fieldname": "if_owner_status",
+   "fieldtype": "Select",
+   "in_list_view": 0,
+   "label": "If Owner Status",
+   "options": "If Owner\nIf Not Owner\nBoth"
+  },
+  {
+   "default": "Both",
+   "fieldname": "perm_type",
+   "fieldtype": "Select",
+   "in_list_view": 0,
+   "label": "Included Permissions Type",
+   "options": "Standard\nCustom\nBoth",
+   "description": "Both: the permissions the role actually has (custom rules replace standard ones on customized doctypes)."
+  },
+  {
+   "fieldname": "column_break_refine",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "included_doctype",
    "fieldtype": "Link",
-   "in_list_view": 1,
+   "in_list_view": 0,
    "label": "Included Doctype",
    "options": "DocType"
   },
   {
    "fieldname": "excluded_doctype",
    "fieldtype": "Link",
-   "in_list_view": 1,
+   "in_list_view": 0,
    "label": "Excluded Doctype",
    "options": "DocType"
-  },
-  {
-   "default": "Union",
-   "fieldname": "action_effect",
-   "fieldtype": "Select",
-   "label": "Action Effect",
-   "options": "Union\nIntersection\nDifference"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-03-15 11:34:00.676286",
+ "modified": "2026-12-19 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Role Permissions Builder",
  "name": "Source Role",
