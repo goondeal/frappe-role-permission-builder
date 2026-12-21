@@ -1,0 +1,110 @@
+/* Role Permissions Builder - recipe, presets, diff view, goal picker. */
+
+.pb-venn { flex: none; color: var(--primary-color, var(--blue-500)); vertical-align: middle; }
+
+/* --- Recipe ------------------------------------------------------------ */
+.pb-recipe { display: grid; gap: 2px; margin-bottom: var(--margin-md); }
+.pb-step {
+	display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 10px;
+	padding: 8px 12px; border-radius: var(--border-radius-md); cursor: pointer;
+	background: none; border: 0; text-align: start; color: var(--text-color); width: 100%;
+}
+.pb-step:hover, .pb-step:focus-visible { background: var(--subtle-fg); outline: none; }
+.pb-step .pb-say { font-size: var(--text-md); }
+.pb-step .pb-say b { font-weight: 600; }
+.pb-step .pb-refine { display: block; font-size: var(--text-sm); color: var(--text-muted); }
+.pb-step .pb-n { font-size: var(--text-sm); color: var(--text-muted); }
+.pb-step.pb-apply { border-top: 1px dashed var(--border-color); border-radius: 0; margin-top: 4px; padding-top: 12px; }
+.pb-recipe-empty { color: var(--text-muted); padding: 8px 12px; }
+
+/* --- Apply presets ------------------------------------------------------- */
+.pb-presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: var(--margin-md); }
+.pb-preset {
+	display: grid; gap: 4px; align-content: start; text-align: start; padding: 12px 14px;
+	background: var(--card-bg); color: var(--text-color);
+	border: 1px solid var(--border-color); border-radius: var(--border-radius-lg); min-height: 44px;
+}
+.pb-preset:hover { border-color: var(--gray-500); }
+.pb-preset:focus-visible { outline: 2px solid var(--primary-color, var(--blue-500)); outline-offset: 2px; }
+.pb-preset b { font-size: var(--text-md); display: flex; gap: 8px; align-items: center; }
+.pb-preset span { font-size: var(--text-sm); color: var(--text-muted); }
+.pb-preset.active { border-color: var(--primary-color, var(--blue-500)); box-shadow: inset 0 0 0 1px var(--primary-color, var(--blue-500)); }
+.pb-custom-note { font-size: var(--text-sm); color: var(--text-muted); margin: -4px 0 var(--margin-sm); }
+
+/* --- Diff view ----------------------------------------------------------- */
+.pb-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.pb-chip { padding: 3px 10px; border-radius: 999px; font-size: var(--text-sm); background: var(--subtle-fg); color: var(--text-color); }
+.pb-chip b { font-weight: 600; }
+.pb-chip.pb-added { background: var(--bg-green); color: var(--text-on-green); }
+.pb-chip.pb-removed { background: var(--bg-red); color: var(--text-on-red); }
+.pb-chip.pb-changed { background: var(--bg-orange); color: var(--text-on-orange); }
+.pb-chip.pb-only_a { background: var(--bg-blue); color: var(--text-on-blue); }
+.pb-chip.pb-only_b { background: var(--bg-purple); color: var(--text-on-purple); }
+.pb-users { font-size: var(--text-sm); color: var(--text-muted); margin-inline-start: 4px; }
+
+.pb-warn { background: var(--bg-yellow); border: 1px solid var(--yellow-300); border-radius: var(--border-radius-md); padding: 8px 12px; margin-bottom: 10px; font-size: var(--text-sm); color: var(--text-color); }
+.pb-warn summary { cursor: pointer; font-weight: 600; }
+.pb-warn ul { margin: 6px 0 0; padding-inline-start: 18px; }
+
+.pb-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px; }
+.pb-search { max-width: 260px; }
+.pb-seg { display: inline-flex; border: 1px solid var(--border-color); border-radius: var(--border-radius-md); overflow: hidden; }
+.pb-seg button { border: 0; background: var(--card-bg); color: var(--text-muted); padding: 5px 12px; font-size: var(--text-sm); }
+.pb-seg button.active { background: var(--subtle-fg); color: var(--text-color); font-weight: 600; }
+.pb-legend { font-size: var(--text-sm); color: var(--text-muted); display: inline-flex; gap: 6px; align-items: center; margin-inline-start: auto; }
+.pb-legend .pb-c { margin-inline-start: 6px; }
+
+.pb-scroll { overflow: auto; max-height: 60vh; border: 1px solid var(--border-color); border-radius: var(--border-radius-md); }
+.pb-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--text-sm); }
+.pb-table th { position: sticky; top: 0; z-index: 1; background: var(--subtle-fg); color: var(--text-muted); font-weight: 500; padding: 6px 8px; border-bottom: 1px solid var(--border-color); white-space: nowrap; text-align: start; }
+.pb-table th.pb-th-flag { text-align: center; padding: 6px 2px; }
+.pb-table th.pb-th-flag span { writing-mode: vertical-rl; transform: rotate(180deg); display: inline-block; }
+.pb-table td { padding: 6px 8px; border-bottom: 1px solid var(--border-color); text-align: center; vertical-align: middle; }
+.pb-table td.pb-td-dt { text-align: start; min-width: 180px; }
+.pb-table tr:last-child td { border-bottom: 0; }
+.pb-dt { font-weight: 500; color: var(--text-color); }
+.pb-sub { font-size: var(--text-xs); color: var(--text-muted); }
+.pb-row-removed .pb-dt { text-decoration: line-through; color: var(--text-muted); }
+
+.pb-pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: var(--text-xs); white-space: nowrap; background: var(--subtle-fg); color: var(--text-muted); }
+.pb-pill.pb-added { background: var(--bg-green); color: var(--text-on-green); }
+.pb-pill.pb-removed { background: var(--bg-red); color: var(--text-on-red); }
+.pb-pill.pb-changed, .pb-pill.pb-differs { background: var(--bg-orange); color: var(--text-on-orange); }
+.pb-pill.pb-only_a { background: var(--bg-blue); color: var(--text-on-blue); }
+.pb-pill.pb-only_b { background: var(--bg-purple); color: var(--text-on-purple); }
+
+.pb-c { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 5px; font-style: normal; font-weight: 700; font-size: 12px; }
+.pb-c.pb-keep { color: var(--text-muted); font-weight: 400; }
+.pb-c.pb-gain { background: var(--bg-green); color: var(--text-on-green); }
+.pb-c.pb-lose { background: var(--bg-red); color: var(--text-on-red); }
+.pb-c.pb-a { background: var(--bg-blue); color: var(--text-on-blue); }
+.pb-c.pb-b { background: var(--bg-purple); color: var(--text-on-purple); }
+.pb-c.pb-none::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--gray-300); }
+.pb-empty { color: var(--text-muted); text-align: center; padding: 24px 12px !important; }
+.pb-more { text-align: center; margin-top: 8px; }
+
+/* --- Confirm dialog -------------------------------------------------------- */
+.pb-confirm h6 { margin: 14px 0 6px; font-weight: 600; }
+.pb-changes { padding-inline-start: 0; list-style: none; margin: 0 0 8px; }
+.pb-changes li { padding: 4px 0 4px 22px; position: relative; }
+.pb-changes li::before { position: absolute; inset-inline-start: 0; font-weight: 700; }
+.pb-changes .pb-lose-line::before { content: "−"; color: var(--text-on-red); }
+.pb-changes .pb-gain-line::before { content: "+"; color: var(--text-on-green); }
+.pb-safe { display: flex; gap: 8px; align-items: center; color: var(--text-muted); font-size: var(--text-sm); margin: 12px 0 0; }
+
+/* --- Goal picker ------------------------------------------------------------ */
+.pb-goals { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.pb-goal {
+	display: grid; gap: 6px; align-content: start; justify-items: start; text-align: start;
+	padding: 16px; border: 1px solid var(--border-color); border-radius: var(--border-radius-lg);
+	background: var(--card-bg); color: var(--text-color); min-height: 120px;
+	transition: border-color .15s, transform .15s;
+}
+.pb-goal:hover { border-color: var(--primary-color, var(--blue-500)); transform: translateY(-1px); }
+.pb-goal:focus-visible { outline: 2px solid var(--primary-color, var(--blue-500)); outline-offset: 2px; }
+.pb-goal .pb-venn { width: 42px; height: 28px; margin-bottom: 4px; }
+.pb-goal b { font-size: var(--text-lg); }
+.pb-goal span { font-size: var(--text-sm); color: var(--text-muted); }
+@media (prefers-reduced-motion: reduce) { .pb-goal { transition: none; } .pb-goal:hover { transform: none; } }
+
+.pb-preview-loading { opacity: .55; transition: opacity .2s; }
