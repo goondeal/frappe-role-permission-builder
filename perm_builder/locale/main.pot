@@ -1,0 +1,915 @@
+# Translations template for Role Permissions Builder.
+# Copyright (C) 2026 Ahmad Salamouny
+# This file is distributed under the same license as the Role Permissions Builder project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Role Permissions Builder VERSION\n"
+"Report-Msgid-Bugs-To: ahmed.salamony497@gmail.com\n"
+"POT-Creation-Date: 2026-12-21 09:12+0000\n"
+"PO-Revision-Date: 2026-12-21 09:12+0000\n"
+"Last-Translator: ahmed.salamony497@gmail.com\n"
+"Language-Team: ahmed.salamony497@gmail.com\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.16.0\n"
+
+#: perm_builder/public/js/perm_builder.bundle.js:280
+msgid "(level {0})"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:281
+msgid "(own documents)"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:153
+msgid "(pick a role)"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:181
+msgid "(pick the target role)"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:122
+msgid "1 active user has this role."
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:138
+msgid "1 thing to check"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:129
+msgid "1 user has this role"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:437
+msgid "A base role with only what they all have in common."
+msgstr ""
+
+#. Option for the 'Step Action' (Select) field in DocType 'Source Role'
+#: perm_builder/public/js/perm_builder.bundle.js:39
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Add"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:148
+msgid "Add a step below. The first step is the role you start from."
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:78
+msgid "Add to it"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:336
+msgid "Affects 1 user"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:336
+msgid "Affects {0} users"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:51
+msgid "All Snapshots of This Role"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:165
+msgid "All rules"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:259
+msgid "Apply changes"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:35
+msgid "Apply to Role"
+msgstr ""
+
+#. Label of the apply_section (Section Break) field in DocType 'Role
+#. Permissions Builder'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+msgid "Apply to the Target Role"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:255
+msgid "Apply to {0}"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:241
+msgid "Applying this would not change anything."
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.py:76
+msgid "Before applying builder {0}"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.py:40
+msgid "Before restoring snapshot {0}"
+msgstr ""
+
+#. Option for the 'If Owner Status' (Select) field in DocType 'Role Permissions
+#. Builder'
+#. Option for the 'Included Permissions Type' (Select) field in DocType 'Role
+#. Permissions Builder'
+#. Option for the 'If Owner Status' (Select) field in DocType 'Source Role'
+#. Option for the 'Included Permissions Type' (Select) field in DocType 'Source
+#. Role'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Both"
+msgstr ""
+
+#. Description of the 'Included Permissions Type' (Select) field in DocType
+#. 'Source Role'
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Both: the permissions the role actually has (custom rules replace standard ones on customized doctypes)."
+msgstr ""
+
+#. Description of the 'Included Permissions Type' (Select) field in DocType
+#. 'Role Permissions Builder'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+msgid "Both: the permissions the role actually has."
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:557
+msgid "Build preview"
+msgstr ""
+
+#. Label of the builder (Link) field in DocType 'Role Permissions Snapshot'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.json
+msgid "Builder"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:79
+msgid "Built actions are added. Nothing is taken away."
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:63
+msgid "Built rules replace matching ones. Everything else stays."
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:195
+msgid "Changed"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:163
+msgid "Changes only"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:424
+#: perm_builder/public/js/perm_builder.bundle.js:498
+msgid "Clone a role"
+msgstr ""
+
+#. Option for the 'When the Role Already Has the Rule' (Select) field in
+#. DocType 'Role Permissions Builder'
+#. Option for the 'When Both Have the Rule' (Select) field in DocType 'Source
+#. Role'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Combine Actions"
+msgstr ""
+
+#. Description of the 'When Both Have the Rule' (Select) field in DocType
+#. 'Source Role'
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Combine Actions: keep the actions of both. Keep Current: keep the rule as built so far. Take New: use this role's rule."
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:430
+#: perm_builder/public/js/perm_builder.bundle.js:503
+msgid "Combine roles"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:511
+msgid "Combine their actions"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:21
+msgid "Compare Roles"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:389
+#: perm_builder/public/js/perm_builder.bundle.js:448
+msgid "Compare roles"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:407
+msgid "Comparing…"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:499
+msgid "Copy permissions from"
+msgstr ""
+
+#. Option for the 'Included Permissions Type' (Select) field in DocType 'Role
+#. Permissions Builder'
+#. Option for the 'Included Permissions Type' (Select) field in DocType 'Source
+#. Role'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Custom"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:217
+msgid "Custom combination of the two options below."
+msgstr ""
+
+#. Label of the source_roles_options_section (Section Break) field in DocType
+#. 'Role Permissions Builder'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+msgid "Defaults for New Steps"
+msgstr ""
+
+#. Option for the 'Rules the Build Doesn't Produce' (Select) field in DocType
+#. 'Role Permissions Builder'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+msgid "Delete"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:163
+msgid "Differences only"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:199
+msgid "Different"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:183
+msgid "Document Type"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:361
+msgid "Done"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:544
+msgid "Every doctype they cover, completely"
+msgstr ""
+
+#. Label of the excluded_doctype (Link) field in DocType 'Source Role'
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Excluded Doctype"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:71
+msgid "Existing rules stay untouched. New rules are added."
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:436
+#: perm_builder/public/js/perm_builder.bundle.js:523
+msgid "Find what roles share"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:208
+msgctxt "Permission change"
+msgid "Gained"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:291
+msgid "Gains {0} on {1}"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:284
+msgid "Gets access to {0}: {1}"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:425
+msgid "Give a role exactly the permissions of another."
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:205
+msgid "How to apply"
+msgstr ""
+
+#. Option for the 'If Owner Status' (Select) field in DocType 'Role Permissions
+#. Builder'
+#. Option for the 'If Owner Status' (Select) field in DocType 'Source Role'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "If Not Owner"
+msgstr ""
+
+#. Option for the 'If Owner Status' (Select) field in DocType 'Role Permissions
+#. Builder'
+#. Option for the 'If Owner Status' (Select) field in DocType 'Source Role'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "If Owner"
+msgstr ""
+
+#. Label of the if_owner_status (Select) field in DocType 'Role Permissions
+#. Builder'
+#. Label of the if_owner_status (Select) field in DocType 'Source Role'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "If Owner Status"
+msgstr ""
+
+#. Description of the 'Step Action' (Select) field in DocType 'Source Role'
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Ignored on the first step, which is always the starting role."
+msgstr ""
+
+#. Label of the included_doctype (Link) field in DocType 'Source Role'
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Included Doctype"
+msgstr ""
+
+#. Label of the included_permissions_type (Select) field in DocType 'Role
+#. Permissions Builder'
+#. Label of the perm_type (Select) field in DocType 'Source Role'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Included Permissions Type"
+msgstr ""
+
+#. Option for the 'Rules the Build Doesn't Produce' (Select) field in DocType
+#. 'Role Permissions Builder'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+msgid "Keep"
+msgstr ""
+
+#. Option for the 'When the Role Already Has the Rule' (Select) field in
+#. DocType 'Role Permissions Builder'
+#. Option for the 'When Both Have the Rule' (Select) field in DocType 'Source
+#. Role'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Keep Current"
+msgstr ""
+
+#. Option for the 'Step Action' (Select) field in DocType 'Source Role'
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Keep Only Common"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:40
+msgid "Keep only what's also in"
+msgstr ""
+
+#. Description of the 'Selected Levels' (Data) field in DocType 'Source Role'
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Leave empty to consider all levels, or select one or more space-separated integers of permlevel values."
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:92
+msgid "Level {0}"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:286
+msgid "Loses all access to {0}"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:290
+msgid "Loses {0} on {1}"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:209
+msgctxt "Permission change"
+msgid "Lost"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:193
+msgid "New"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:243
+msgid "No rules match."
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:313
+msgid "Nothing to do: role {0} already has exactly these permissions."
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:431
+msgid "One role with everything several roles can do."
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:70
+msgid "Only add what's missing"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:543
+msgid "Only the actions they grant"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:197
+#: perm_builder/public/js/perm_builder.bundle.js:198
+msgid "Only {0}"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:93
+msgid "Own documents only"
+msgstr ""
+
+#. Label of the section_break_perms (Section Break) field in DocType 'Role
+#. Permissions Snapshot'
+#. Label of the permissions (JSON) field in DocType 'Role Permissions Snapshot'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.json
+msgid "Permissions"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:359
+msgid "Permissions updated"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:494
+msgid "Pick an existing role, or choose “Create a new Role” in the list."
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:560
+msgid "Pick at least {0} roles."
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:234
+msgid "Pick the target role and at least one step to see what would change."
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:505
+#: perm_builder/public/js/perm_builder.bundle.js:524
+msgid "Pick two or more."
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:404
+msgid "Pick two roles to see what each can do that the other can't."
+msgstr ""
+
+#. Label of the apply_presets_html (HTML) field in DocType 'Role Permissions
+#. Builder'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+msgid "Presets"
+msgstr ""
+
+#. Label of the preview_section (Section Break) field in DocType 'Role
+#. Permissions Builder'
+#. Label of the preview_html (HTML) field in DocType 'Role Permissions Builder'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+msgid "Preview"
+msgstr ""
+
+#. Label of the steps_section (Section Break) field in DocType 'Role
+#. Permissions Builder'
+#. Label of the recipe_html (HTML) field in DocType 'Role Permissions Builder'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+msgid "Recipe"
+msgstr ""
+
+#. Label of the section_break_zkyp (Section Break) field in DocType 'Source
+#. Role'
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Refine"
+msgstr ""
+
+#. Option for the 'Step Action' (Select) field in DocType 'Source Role'
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Remove Actions"
+msgstr ""
+
+#. Option for the 'Step Action' (Select) field in DocType 'Source Role'
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Remove Doctypes"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:41
+msgid "Remove actions granted by"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:42
+msgid "Remove doctypes covered by"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:194
+msgid "Removed"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:54
+msgid "Replace completely"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.js:13
+msgid "Restore"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.js:7
+msgid "Restore This Snapshot"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.js:9
+msgid "Restore {0}"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:442
+#: perm_builder/public/js/perm_builder.bundle.js:530
+msgid "Restrict a role"
+msgstr ""
+
+#. Label of the role (Link) field in DocType 'Role Permissions Snapshot'
+#. Label of the source_role (Link) field in DocType 'Source Role'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.json
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Role"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:392
+msgid "Role A"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:394
+msgid "Role B"
+msgstr ""
+
+#. Name of a DocType
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+msgid "Role Permissions Builder"
+msgstr ""
+
+#. Name of a DocType
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.json
+msgid "Role Permissions Snapshot"
+msgstr ""
+
+#. Label of the role_users_html (HTML) field in DocType 'Role Permissions
+#. Builder'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+msgid "Role Users"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:491
+msgid "Role to update"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:571
+msgid "Role {0} already has a builder. Open it instead?"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:371
+msgid "Role {0}: {1} rules created, {2} updated, {3} deleted."
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:524
+msgid "Roles"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:505
+msgid "Roles to combine"
+msgstr ""
+
+#. Label of the rule_count (Int) field in DocType 'Role Permissions Snapshot'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.json
+msgid "Rules"
+msgstr ""
+
+#. Label of the action_on_left_perms (Select) field in DocType 'Role
+#. Permissions Builder'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+msgid "Rules the Build Doesn't Produce"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:200
+msgid "Same"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:159
+msgid "Search doctypes"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:449
+msgid "See what each of two roles can do that the other can't."
+msgstr ""
+
+#. Label of the selected_levels (Data) field in DocType 'Role Permissions
+#. Builder'
+#. Label of the selected_levels (Data) field in DocType 'Source Role'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Selected Levels"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:249
+msgid "Show {0} more"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:48
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:53
+msgid "Snapshots"
+msgstr ""
+
+#. Name of a DocType
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Source Role"
+msgstr ""
+
+#. Option for the 'Included Permissions Type' (Select) field in DocType 'Role
+#. Permissions Builder'
+#. Option for the 'Included Permissions Type' (Select) field in DocType 'Source
+#. Role'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Standard"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:27
+msgid "Start From a Goal"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:532
+msgid "Start from"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:458
+msgid "Start from scratch"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:158
+msgid "Start from {0}"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:184
+msgid "Status"
+msgstr ""
+
+#. Label of the action_effect (Select) field in DocType 'Source Role'
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Step Action"
+msgstr ""
+
+#. Label of the source_roles (Table) field in DocType 'Role Permissions
+#. Builder'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+msgid "Steps"
+msgstr ""
+
+#. Name of a role
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.json
+msgid "System Manager"
+msgstr ""
+
+#. Option for the 'When the Role Already Has the Rule' (Select) field in
+#. DocType 'Role Permissions Builder'
+#. Option for the 'When Both Have the Rule' (Select) field in DocType 'Source
+#. Role'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "Take New"
+msgstr ""
+
+#. Description of the 'When the Role Already Has the Rule' (Select) field in
+#. DocType 'Role Permissions Builder'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+msgid "Take New: the built rule replaces it. Keep Current: leave it as it is. Combine Actions: keep the actions of both."
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:443
+msgid "Take actions or whole doctypes away from a role."
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:541
+msgid "Take away"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:535
+msgid "Take away what these roles grant"
+msgstr ""
+
+#. Label of the reason (Data) field in DocType 'Role Permissions Snapshot'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.json
+msgid "Taken"
+msgstr ""
+
+#. Label of the role (Link) field in DocType 'Role Permissions Builder'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+msgid "Target Role"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:513
+msgid "The earlier role in the list wins"
+msgstr ""
+
+#. Description of the 'Steps' (Table) field in DocType 'Role Permissions
+#. Builder'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+msgid "The first step is always the starting role. Each later step combines the result so far with its role."
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:512
+msgid "The later role in the list wins"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:55
+msgid "The role ends up with exactly the built permissions."
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/utils.py:357
+msgid "The role will have no permissions at all."
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:349
+msgid "The role's current permissions are saved as a snapshot first, so you can undo this."
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_snapshot/role_permissions_snapshot.js:10
+msgid "The role's permissions will be put back as they were when this snapshot was taken."
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:242
+msgid "The two roles have exactly the same permissions."
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:256
+msgid "These are the changes to role {0}."
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:42
+msgid "This builder hasn't been applied yet, so there is nothing to undo."
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:536
+msgid "Tip: keep a small role that holds just the risky actions, such as Delete or Cancel, and use it here."
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:378
+msgid "To undo, open the snapshot taken just before and restore it."
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:196
+msgid "Unchanged"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:363
+msgid "Undo"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:38
+msgid "Undo Last Apply"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:62
+msgid "Update, built rules win"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:324
+msgid "Updating permissions…"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:548
+msgid "Use the starting role itself to restrict it in place."
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:339
+msgid "What changes for {0}"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:455
+msgid "What do you want to do?"
+msgstr ""
+
+#. Label of the on_conflict (Select) field in DocType 'Source Role'
+#: perm_builder/role_permissions_builder/doctype/source_role/source_role.json
+msgid "When Both Have the Rule"
+msgstr ""
+
+#. Label of the builder_behavior (Select) field in DocType 'Role Permissions
+#. Builder'
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.json
+msgid "When the Role Already Has the Rule"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:509
+msgid "When two roles define the same rule"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/utils.py:142
+msgid "actions without Read"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:134
+msgid "all-documents rules only"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:177
+msgid "both"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:115
+#: perm_builder/public/js/perm_builder.bundle.js:334
+msgid "changed"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:46
+msgid "combine actions on shared rules"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:182
+msgid "custom"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:136
+msgid "custom rules only"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:138
+msgid "except {0}"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:170
+msgid "gained"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:122
+msgid "identical"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:48
+msgid "its rules win on shared rules"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:47
+msgid "keep current rules, only fill in new ones"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:172
+msgid "kept"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:132
+msgid "levels {0}"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:171
+msgid "lost"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:113
+#: perm_builder/public/js/perm_builder.bundle.js:332
+msgid "new rules"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:119
+#: perm_builder/public/js/perm_builder.bundle.js:120
+msgid "only in {0}"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:137
+msgid "only {0}"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:133
+msgid "own-documents rules only"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:114
+#: perm_builder/public/js/perm_builder.bundle.js:333
+msgid "removed"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:121
+msgid "shared, different actions"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:135
+msgid "standard rules only"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:116
+msgid "unchanged"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/utils.py:361
+msgid "{0} (level {1})"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/utils.py:361
+msgid "{0} (level {1}, own documents only)"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/role_permissions_builder.js:122
+msgid "{0} active users have this role."
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/utils.py:365
+msgid "{0} doctype(s) still use their standard permissions. Their permissions will be copied to Custom DocPerm first, the same way Role Permission Manager does, so other roles keep theirs."
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:139
+msgid "{0} things to check"
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:130
+msgid "{0} users have this role"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/utils.py:145
+msgid "{0} without {1}"
+msgstr ""
+
+#: perm_builder/role_permissions_builder/doctype/role_permissions_builder/utils.py:363
+msgid "{0}: {1}."
+msgstr ""
+
+#: perm_builder/public/js/perm_builder.bundle.js:302
+msgid "…and {0} more changes"
+msgstr ""
+
