@@ -2,39 +2,7 @@
 
 Build a role's permissions from other roles, step by step, and see exactly what changes before applying it.
 
-#### Start from a goal
-
-A new builder opens with five goals: **Clone a role**, **Combine roles**, **Find what roles share**, **Restrict a role** and **Compare roles**. Each one fills in the steps for you.
-
-#### Steps
-
-The first step is always the role you start from. Each later step combines the result so far with another role:
-
-| Step | What it does |
-|---|---|
-| Add | Brings in every rule the role grants. When both define the same rule: *Combine Actions*, *Keep Current* or *Take New*. |
-| Keep Only Common | Keeps only the rules, and the actions, both have. |
-| Remove Actions | Takes away the actions the role grants, plus the actions that depend on them (no Read means nothing but Select; no Write means no Submit, Cancel or Amend; no Submit means no Cancel; no Create means no Import). |
-| Remove Doctypes | Drops every rule, at every level, on any doctype the role covers. |
-
-Each step can be narrowed under **Refine** (levels, own-documents rules, standard or custom rules, one doctype). **Both** reads the permissions the role actually has: Custom DocPerm rows on customized doctypes and standard DocPerm rows everywhere else, the way Frappe resolves them.
-
-#### Applying
-
-Pick a preset, or set the two options yourself:
-
-| Preset | Role already has the rule | Rules the build doesn't produce |
-|---|---|---|
-| Replace completely | Take New | Delete |
-| Update, built rules win | Take New | Keep |
-| Only add what's missing | Keep Current | Keep |
-| Add to it | Combine Actions | Keep |
-
-The preview under the recipe shows every rule that would be added, removed or changed, and how many users have the role. **Apply to Role** lists the changes in plain words before anything is written.
-
-Only Custom DocPerm rows are written. A doctype that still uses its standard permissions is first customized with Frappe's own `setup_custom_perms`, as Role Permission Manager does, so other roles keep their permissions. Standard DocPerm rows are never deleted.
-
-Every apply saves a **Role Permissions Snapshot** of the role first. Open it (or use **Snapshots → Undo Last Apply**) and click **Restore This Snapshot** to undo. Restoring takes a snapshot too.
+**New to the tool?** Read the [User Guide](docs/user-guide.md) for step-by-step instructions for each goal, the step types and the apply options.
 
 #### Copying a role to another site
 
